@@ -1,0 +1,42 @@
+name: Publish signed preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-preview.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-v0.5.0-preview.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.5.0-preview.1
+      - name: Verify the reviewed signed APK
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          expected = '4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c'
+          apk = Path('dist/aicy-openai-bridge-v0.5.0-preview-api102.apk')
+          metadata = json.loads(Path('dist/artifact-verification.json').read_text())
+          assert metadata['sha256'] == expected
+          assert metadata['application_id'] == 'io.github.mqmqgo.aicybridge.preview'
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == expected
+          print('Reviewed signed APK digest verified')
+          PY
+      - name: Upload the signed APK to the existing preview Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v0.5.0-preview.1
+          gh release upload v0.5.0-preview.1 dist/aicy-openai-bridge-v0.5.0-preview-api102.apk dist/SHA256SUMS.txt

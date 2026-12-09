@@ -23,6 +23,8 @@ APK 内版本控制信息已核对至源码提交 `642f217a877dac7fcda054fddd39e
 
 源码、签名 APK 与标签 `v0.5.0-preview.1` 已推送，预览 Release 已创建。附件上传返回 GitHub HTTP401，核实附件列表为空；Release 正文提供仓库 APK 下载入口，不将创建 Release 等同于附件上传成功。
 
+GitHub Actions 的 SDK 默认依赖已下架 `tools` 包，显式改用 `platform-tools` 后，[远端完整检查](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48239846184)通过：协议、应用测试、lint、回调生成、三种安装身份的构建与 Provider / API102 打包核对全部完成。该运行对应 `ad7859d`，应用代码与签名 APK 的源码提交相同。
+
 ## 已知验证边界
 
 没有真实 Flyme / API102 运行结果，不能以静态成员存在或单元测试证明菜单、框架加载、会话分页、恢复、工具确认、流式输出和模式隔离均已在设备通过，也不能确认此前闪退全部消除。当前版明确限制 Aicy 13.2.0 / 13002000；13.1.1 使用历史 v0.4.x。

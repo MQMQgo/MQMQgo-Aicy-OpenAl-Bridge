@@ -147,5 +147,15 @@
   "migration_device_verified": false,
   "vibe_coding_product": true,
   "source_commit": "642f217a877dac7fcda054fddd39ee89ed7ce8ec",
-  "apk_vcs_revision_verified": true
+  "apk_vcs_revision_verified": true,
+  "github_actions_verification": {
+    "run_id": 48239846184,
+    "source_commit": "ad7859d3637565a1a2b7100cb3776f51d38cd389",
+    "conclusion": "success",
+    "identities": [
+      "io.github.aicybridge",
+      "io.github.mqmqgo.aicybridge",
+      "io.github.mqmqgo.aicybridge.preview"
+    ]
+  }
 }
