@@ -202,7 +202,7 @@ internal fun BridgeHomeScreen(viewModel: SettingsViewModel, onOpenAicy: () -> Un
             }
             SectionHeading("连接测试", "仅发送一条测试消息")
             Card(insideMargin = PaddingValues(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("确认服务商和模型可用", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("确认模型可流式回复", fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(6.dp))
                 Text("测试可能产生少量 API 费用。Agent 需要工具调用能力，读屏任务还需要视觉能力。",
                     fontSize = 12.sp, color = colors.onSurfaceVariantSummary)

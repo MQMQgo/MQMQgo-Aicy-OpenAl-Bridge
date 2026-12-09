@@ -20,6 +20,8 @@ import org.json.JSONObject;
 
 /** Synchronous HTTPS client. Run calls on a worker thread and retain Call to cancel them. */
 public final class OpenAiClient {
+    public static final int DEFAULT_READ_TIMEOUT_MILLIS = 120_000;
+
     public interface StreamListener {
         /** The raw chunk contains incremental deltas; snapshot contains immutable accumulated values. */
         void onChunk(JSONObject chunk, ChatCompletionAccumulator.Snapshot snapshot) throws IOException;
@@ -34,7 +36,7 @@ public final class OpenAiClient {
 
         /** baseUrl is the API prefix (e.g. https://host/v1) or the full chat/completions URL. */
         public Config(String baseUrl, String apiKey, String model) throws ProtocolException {
-            this(baseUrl, apiKey, model, 20000, 120000);
+            this(baseUrl, apiKey, model, 20_000, DEFAULT_READ_TIMEOUT_MILLIS);
         }
 
         public Config(String baseUrl, String apiKey, String model, int connectTimeoutMillis,

@@ -221,25 +221,25 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     val url = access.url
                     val model = if (draft.editing) draft.model.trim() else draft.savedModel
                     val key = access.key
-                    val config = OpenAiClient.Config(url, key, model, 15000, 45000)
+                    val config = OpenAiClient.Config(url, key, model, 15000, OpenAiClient.DEFAULT_READ_TIMEOUT_MILLIS)
                     trace = runCatching { CallLogReporter(getApplication<Application>(), url, model, key).begin("test", "test") }.getOrNull()
                     val call = OpenAiClient(config).newCall(
                         JSONObject().put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", "请只回复 OK。"))))
                     activeCall = call
-                    val choices = call.execute().optJSONArray("choices")
-                    if (choices?.optJSONObject(0)?.optJSONObject("message") != null) {
+                    val completion = call.stream { _, _ -> }
+                    if (completion.choices.any { it.content.isNotBlank() }) {
                         trace?.success(call.responseCode)
-                        "连接成功，模型已返回消息。" to false
+                        "流式连接成功，模型已返回消息。" to false
                     } else {
-                        trace?.failure(ProtocolException("Missing completion message"), false)
-                        "接口已连接，但没有返回有效的对话消息。" to true
+                        trace?.failure(ProtocolException("Missing streamed completion text"), false)
+                        "已收到流式响应，但模型没有返回文字。" to true
                     }
                 } catch (error: Exception) {
                     trace?.failure(error, activeCall?.isCancelled == true)
                     when (error) {
                         is GeneralSecurityException -> "密钥暂时不可读取，请重试或填写新的密钥。"
                         is IllegalArgumentException -> "更换服务商时请填写新的 API Key。"
-                        is ProtocolException -> "请检查 HTTPS 地址、模型 ID 和接口协议。"
+                        is ProtocolException -> "请检查 HTTPS 地址、模型 ID，并确认接口支持 OpenAI 流式对话。"
                         is OpenAiException -> "服务商返回 HTTP ${error.statusCode}，请检查密钥、模型和额度。"
                         is java.io.InterruptedIOException -> if (activeCall?.isCancelled == true) "连接测试已取消。" else "连接超时，请检查网络与地址。"
                         is javax.net.ssl.SSLException -> "HTTPS 证书校验失败，请检查设备时间与服务商证书。"

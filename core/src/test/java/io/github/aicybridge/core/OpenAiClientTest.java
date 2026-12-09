@@ -104,6 +104,18 @@ public class OpenAiClientTest {
         ChatCompletionAccumulator.Snapshot snapshot = client(connection).newCall(request()).stream((chunk, state) -> assertFalse(state.done));
         assertTrue(snapshot.done);
         assertEquals("你好", snapshot.choices.get(0).content);
+        assertTrue(new JSONObject(connection.sent.toString(StandardCharsets.UTF_8.name())).getBoolean("stream"));
+        assertEquals("text/event-stream", connection.getRequestProperty("Accept"));
+        assertEquals(120_000, connection.getReadTimeout());
+        assertTrue(connection.disconnected);
+    }
+
+    @Test public void jsonSuccessDoesNotPassTheStreamingConnectionCheck() throws Exception {
+        FakeConnection connection = new FakeConnection(200, "application/json",
+                "{\"choices\":[{\"message\":{\"content\":\"OK\"}}]}");
+        OpenAiClient.Call call = client(connection).newCall(request());
+        assertThrows(ProtocolException.class, () -> call.stream((chunk, state) -> fail("JSON is not SSE")));
+        assertEquals(200, call.getResponseCode());
         assertTrue(connection.disconnected);
     }
 }

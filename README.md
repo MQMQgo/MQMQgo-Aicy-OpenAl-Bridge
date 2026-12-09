@@ -2,19 +2,19 @@
 
 为 **Aicy 助手 13.2.0** 的官方“选择模式”菜单新增 **自定义 API**，使用自己的 OpenAI 兼容 Chat Completions 服务。保留默认、WorkBuddy、千问办公、百度搭子等原有选项；原有选项继续使用各自的接口。采用现代 **libxposed API 102**。
 
-> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.2 修复自定义模式发送时的未知 AgentChannel 错误，仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
+> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.3 修正自定义模式的流式超时配置，仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
 
-## v0.5.2 预览版
+## v0.5.3 预览版
 
 本版从全局替换改为独立模式。保存渠道只让“自定义 API”可用，**不会自动切换 Aicy 的当前模式**。选择原有模式后继续使用原服务；已有会话按自己的会话配置路由，不会随菜单切换被重定向。
 
-安装包使用原包名 `io.github.aicybridge`，可覆盖安装 v0.5.0 原包名版及 v0.5.1。v0.4.x 的签名不同，无法覆盖更新。Aicy 13.1.1 请使用历史 v0.4.x。
+安装包使用原包名 `io.github.aicybridge`，可覆盖安装 v0.5.0 原包名版及之后的同包名版本。v0.4.x 的签名不同，无法覆盖更新。Aicy 13.1.1 请使用历史 v0.4.x。
 
 下载入口：[安装包与校验值](dist/README.md)、[Releases](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases)。仓库改名和 LSPosed 官方收录尚未完成，详情见 [分发记录](docs/lsposed-distribution.md)。
 
 ## 安装与使用
 
-1. 安装 v0.5.2 APK，打开“Aicy OpenAI Bridge”。
+1. 安装 v0.5.3 APK，打开“Aicy OpenAI Bridge”。
 2. 在支持 **API 102** 的 LSPosed 或兼容框架中启用模块，作用域选择 `com.meizu.voiceassistant`。首次启用按框架提示重启。
 3. 在模块填写 HTTPS API 前缀、API Key、模型 ID，点击“保存并启用”。例如 `https://api.openai.com/v1`，也支持完整的 `/chat/completions` 地址。模型可手填或点“获取模型”读取 `/models`。
 4. 强行停止并重新打开 Aicy。在侧栏顶部模式菜单中选择新增的 **自定义 API**；选回任何原有选项即可继续使用该选项的原接口。
@@ -26,7 +26,7 @@
 
 本版复用 Aicy 的原生本地 Agent 后端、消息/图片/工具序列化、流式输出、权限与动作确认。在该模式的会话运行时创建独立模型路由和 HTTP 客户端；原生模型资料、预算、模态及媒体限额保留，仅实际出站 API 使用用户保存的端点、密钥和模型。架构和隔离范围见 [原生模式适配](docs/native-modes.md)。
 
-Agent 需要服务商模型支持 `tools` / `tool_calls`；读屏等图片任务还需要视觉能力。连接测试只验证一次文字请求。联网搜索、远程 MCP、云端工具、跨设备服务仍受原服务的网络、账号与授权限制。
+Agent 需要服务商模型支持 `tools` / `tool_calls`，读屏等图片任务还需要视觉能力。连接测试发送一次短请求，验证模型能返回流式文字。联网搜索、远程 MCP、云端工具、跨设备服务仍受原服务的网络、账号与授权限制。
 
 主页保留渠道、模型获取、连接测试和状态；独立日志页使用 Miuix 界面与悬浮玻璃胶囊导航。支持成功/失败筛选、计数、复制、清空与记录开关。默认保留最近 200 条，不记录 Key、完整 URL、对话、工具参数或响应正文。
 

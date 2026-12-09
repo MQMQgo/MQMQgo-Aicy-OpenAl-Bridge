@@ -16,6 +16,10 @@ public final class NativeHttpClients {
         new Layout(loader);
     }
 
+    static void verifyStreaming(ClassLoader loader) throws ReflectiveOperationException {
+        streamTimeouts(loader, new Layout(loader));
+    }
+
     /** Best-effort cleanup when a constructor fails; never mask the original failure. */
     public static void close(Object client) {
         if (client == null) return;
@@ -37,10 +41,24 @@ public final class NativeHttpClients {
     }
 
     public static Object create(ClassLoader loader, HttpCallObserver observer) throws Throwable {
+        return create(loader, new Layout(loader), observer, null);
+    }
+
+    static Object createStreaming(ClassLoader loader, Object profile, HttpCallObserver observer) throws Throwable {
         Layout abi = new Layout(loader);
+        NativeStreamTimeouts timeouts = streamTimeouts(loader, abi);
+        return create(loader, abi, observer, builder -> timeouts.apply(profile, builder));
+    }
+
+    private static NativeStreamTimeouts streamTimeouts(ClassLoader loader, Layout abi) throws ReflectiveOperationException {
+        return new NativeStreamTimeouts(Class.forName("com.flyme.agentos.core.network.l", false, loader), abi.builder);
+    }
+
+    private static Object create(ClassLoader loader, Layout abi, HttpCallObserver observer, Configure configureStream) throws Throwable {
         Object unit = Class.forName("kotlin.Unit", true, loader).getField("INSTANCE").get(null);
         Object configureBuilder = callback(loader, abi.function, unit, value -> {
             if (!abi.builder.isInstance(value)) throw new IllegalArgumentException("Unexpected OkHttp builder");
+            if (configureStream != null) configureStream.apply(value);
             abi.okHttpRedirects.setBoolean(value, false);
             abi.okHttpSslRedirects.setBoolean(value, false);
             if (abi.okHttpRedirects.getBoolean(value) || abi.okHttpSslRedirects.getBoolean(value)) {

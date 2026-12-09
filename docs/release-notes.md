@@ -1,3 +1,13 @@
+# Aicy OpenAl Bridge 0.5.3 预览
+
+修正自定义模式的流式超时配置。独立客户端按 Aicy 的配置设置连接和写入超时，有限的读取等待至少为 120 秒。模块的连接测试现在会验证 OpenAI 兼容的流式文字响应。
+
+安装包使用 `io.github.aicybridge`，可覆盖安装 v0.5.2。安装后强行停止并重开 Aicy。实际对话仍待 Flyme 真机复测。
+
+**本项目是 AI 辅助氛围编程（Vibe Coding）的产物。**
+
+---
+
 # Aicy OpenAl Bridge 0.5.2 预览
 
 修复选中“自定义 API”后发送消息时，Aicy 提示“未知的 AgentChannel: aicy_openai_bridge”的问题。自定义会话使用 Aicy 原生接受的渠道值，通过会话元数据选择自定义接口并隔离历史。旧版留下的自定义会话在恢复时会使用对应的原生渠道。
