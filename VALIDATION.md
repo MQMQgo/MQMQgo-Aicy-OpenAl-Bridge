@@ -2,7 +2,13 @@
 
 日期：2026-12-09。为 Aicy 13.2.0 官方模式中心新增独立“自定义 API”选项，原有模式继续使用原接口。**本项目是 AI 辅助氛围编程（Vibe Coding）的产物。**
 
-## 本地验证
+## 原包名安装包
+
+同一 v0.5.0 应用源码用原包名 `io.github.aicybridge` 重新构建。81 项 Gradle 测试及最终 APK 的包名、Provider 地址、API102 元数据、v2/v3 签名、16 KiB 对齐检查均通过。APK 内版本控制信息指向 `050f6f3703e10cc16c9b71bb01e7e7fb7212df52`。
+
+`aicy-openai-bridge-v0.5.0-api102.apk`，7,505,456 字节，SHA-256 `a273c87eabfb5c54302397f9f957fd2d5c706223bd65fa671314804f546955a3`。本包沿用 v0.5.0 首次预览的证书。**相对于 v0.4.x，签名已变更，无法覆盖更新。** 详细值见 [校验记录](dist/artifact-verification.json)。
+
+## 首次预览的本地验证
 
 - JDK21 / Gradle9.7.1 / AGP9.5.1 / SDK37 / Build Tools37.0.0 完成预览包的调试与发布构建、81 项 Gradle 测试及 lint；无测试失败、错误或跳过，lint 为 0 Error/Fatal、2 Warning（反射 Application.attach、以运行时鉴权保护的导出 Provider）。
 - 81 项包含协议/HTTP 23、应用 58；新增会话标记、原模式历史归属、复制原生会话配置而不污染共享 metadata、空配置迁移、来源签名与已禁用/不可读配置保护。保留成功 HTTP200 经异步队列、Provider 入库的回归、加密配置、重开恢复与界面导航测试。
@@ -13,7 +19,7 @@
 
 APK 内版本控制信息已核对至源码提交 `642f217a877dac7fcda054fddd39ee89ed7ce8ec`；后续发布提交仅添加安装包与校验文档。
 
-## 安装身份与数据
+## 首次预览的安装身份与数据
 
 预览 APK：`aicy-openai-bridge-v0.5.0-preview-api102.apk`，7,505,456 字节，SHA-256 `4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c`。包名 `io.github.mqmqgo.aicybridge.preview`，版本 0.5.0（10）。预览证书 SHA-256 `9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f`。
 

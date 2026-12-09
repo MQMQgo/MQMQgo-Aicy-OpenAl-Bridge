@@ -1,14 +1,14 @@
 {
-  "apk": "aicy-openai-bridge-v0.5.0-preview-api102.apk",
-  "application_id": "io.github.mqmqgo.aicybridge.preview",
+  "apk": "aicy-openai-bridge-v0.5.0-api102.apk",
+  "application_id": "io.github.aicybridge",
   "source_tag": "v0.5.0-preview.1",
   "version_name": "0.5.0",
   "version_code": 10,
   "bytes": 7505456,
-  "sha256": "4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c",
+  "sha256": "a273c87eabfb5c54302397f9f957fd2d5c706223bd65fa671314804f546955a3",
   "signing_certificate_sha256": "9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f",
   "same_signature_update_from_v04": false,
-  "parallel_install": true,
+  "parallel_install": false,
   "old_module_data_deleted": false,
   "libxposed_min_api": 102,
   "libxposed_target_api": 102,
@@ -146,7 +146,7 @@
   "hardware_keystore_verified": false,
   "migration_device_verified": false,
   "vibe_coding_product": true,
-  "source_commit": "642f217a877dac7fcda054fddd39ee89ed7ce8ec",
+  "source_commit": "050f6f3703e10cc16c9b71bb01e7e7fb7212df52",
   "apk_vcs_revision_verified": true,
   "github_actions_verification": {
     "run_id": 48239846184,
@@ -160,11 +160,6 @@
   },
   "github_release": {
     "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1",
-    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.0-preview.1/aicy-openai-bridge-v0.5.0-preview-api102.apk",
-    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48240819609",
-    "asset_state": "uploaded",
-    "asset_bytes": 7505456,
-    "asset_sha256": "4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c",
-    "download_verified": true
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.0-preview.1/aicy-openai-bridge-v0.5.0-api102.apk"
   }
 }

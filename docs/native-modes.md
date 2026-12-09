@@ -32,7 +32,7 @@ API102 模型路径采用异常透传，让原生错误处理看到适配错误�
 
 ## 安装身份与配置迁移
 
-预览包与旧发布证书不同，包名为 `io.github.mqmqgo.aicybridge.preview`，可以并行安装。只启用一个 LSPosed 模块，保留旧应用数据。
+当前 Release 的安装包采用原包名 `io.github.aicybridge`。**签名已变更，无法覆盖更新。** 首次发布的 v0.5.0 预览包采用独立包名 `io.github.mqmqgo.aicybridge.preview`。
 
 首次加载时，只有预览配置从未保存过，才尝试导入旧发布模块的已启用渠道。来源仅允许 `io.github.aicybridge` 或 `io.github.mqmqgo.aicybridge`，并校验当前单一签名 SHA-256 为 `85e5d46dea60f76910f4b62c94333355f4aaccf84904d7659bf67a62284dc7cf`。配置经已获准读取旧 Provider 的 Aicy UID 转交；新 Provider 再次验证调用方及来源证书，并用新 UID 的 Keystore 加密。禁用、不可读或已有新记录均不会被自动覆盖；旧日志不迁移。
 

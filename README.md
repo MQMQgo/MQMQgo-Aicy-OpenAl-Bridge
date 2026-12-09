@@ -8,19 +8,17 @@
 
 本版从全局替换改为独立模式。保存渠道只让“自定义 API”可用，**不会自动切换 Aicy 的当前模式**。选择原有模式后继续使用原服务；已有会话按自己的会话配置路由，不会随菜单切换被重定向。
 
-当前重建环境缺少 v0.4.x 的原发布私钥，因此本次提供独立包名 `io.github.mqmqgo.aicybridge.preview`、独立签名的可安装预览包。它可与旧模块并存，**不能覆盖旧包，也不应卸载旧包来安装**。后续预览更新需保持本次预览签名。旧版 Aicy 13.1.1 请使用历史 v0.4.x。
+安装包使用原包名 `io.github.aicybridge`。**签名已变更，无法覆盖更新。** Aicy 13.1.1 请使用历史 v0.4.x。
 
 下载入口：[安装包与校验值](dist/README.md)、[Releases](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases)。仓库改名和 LSPosed 官方收录尚未完成，详情见 [分发记录](docs/lsposed-distribution.md)。
 
 ## 安装与使用
 
-1. 安装 v0.5.0 **预览 APK**，先打开一次“Aicy OpenAI Bridge 预览”。
-2. 在支持现代 **API 102** 的 LSPosed / 兼容框架中关闭旧模块，只启用预览模块，作用域选择 `com.meizu.voiceassistant`。首次启用按框架提示重启。
-3. 在预览模块填写 HTTPS API 前缀、API Key、模型 ID，点击“保存并启用”。例如 `https://api.openai.com/v1`；也支持完整的 `/chat/completions` 地址。模型可手填或点“获取模型”读取 `/models`。
+1. 安装 v0.5.0 APK，打开“Aicy OpenAI Bridge”。
+2. 在支持 **API 102** 的 LSPosed 或兼容框架中启用模块，作用域选择 `com.meizu.voiceassistant`。首次启用按框架提示重启。
+3. 在模块填写 HTTPS API 前缀、API Key、模型 ID，点击“保存并启用”。例如 `https://api.openai.com/v1`，也支持完整的 `/chat/completions` 地址。模型可手填或点“获取模型”读取 `/models`。
 4. 强行停止并重新打开 Aicy。在侧栏顶部模式菜单中选择新增的 **自定义 API**；选回任何原有选项即可继续使用该选项的原接口。
 5. 修改或关闭模块渠道后，同样强行停止并重开 Aicy。未配置时点击新增模式会打开模块设置，并保留原模式；关闭后恢复的自定义会话会拒绝调用，不回落到官方模型。
-
-**旧渠道迁移：** 如果预览模块尚无保存记录，首次重开 Aicy 时会尝试读取已安装旧模块中启用的渠道。来源须是原包名或官方申请包名且符合旧发布证书校验，经受信任的 Aicy 进程转交后，用预览模块自己的 Keystore 重新加密。已经保存、关闭或密钥暂不可读的新配置都不会被迁移覆盖。旧配置和旧日志保留在原应用，日志不复制。未迁移成功可直接在预览模块填写渠道；迁移仍需手机验证。
 
 无需让模块设置界面常驻后台。实际模型请求由 Aicy 进程执行；配置和日志通过受限 Provider 读写。
 
@@ -59,10 +57,10 @@ Provider 校验调用 UID、包名及 Aicy 发布签名；迁移还校验旧模�
 
 ```sh
 sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
-./gradlew -PmoduleApplicationId=io.github.mqmqgo.aicybridge.preview :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug
+./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug
 python3 tools/test_log_bridge_generator.py
 python3 tools/test_mode_bridge_generator.py
-python3 tools/verify_module_apk.py app/build/outputs/apk/debug/app-debug.apk --application-id io.github.mqmqgo.aicybridge.preview
+python3 tools/verify_module_apk.py app/build/outputs/apk/debug/app-debug.apk --application-id io.github.aicybridge
 ```
 
 Windows 使用 `gradlew.bat`。`assembleDebug` 使用开发签名；`assembleRelease` 输出未签名 APK，需用自己的长期私钥签名。CI 不含发布私钥。保留原始 APK 的开发者可运行 `python3 tools/verify_mode_target.py 'AI 助手_13.2.0.apk'` 核对当前反射映射。
