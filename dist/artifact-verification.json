@@ -1,11 +1,11 @@
 {
-  "apk": "aicy-openai-bridge-v0.5.0-api102.apk",
+  "apk": "aicy-openai-bridge-v0.5.1-api102.apk",
   "application_id": "io.github.aicybridge",
-  "source_tag": "v0.5.0-preview.1",
-  "version_name": "0.5.0",
-  "version_code": 10,
+  "source_tag": "v0.5.1",
+  "version_name": "0.5.1",
+  "version_code": 11,
   "bytes": 7505456,
-  "sha256": "a273c87eabfb5c54302397f9f957fd2d5c706223bd65fa671314804f546955a3",
+  "sha256": "1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9",
   "signing_certificate_sha256": "9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f",
   "same_signature_update_from_v04": false,
   "parallel_install": false,
@@ -16,16 +16,10 @@
   "target_aicy_version": "13.2.0",
   "target_aicy_version_code": 13002000,
   "target_apk_sha256": "07717cd71e6a2ff9cdba8be4557efb00851094f33b9a0d4bac824addd335c750",
-  "target_abi_classes_verified": 52,
+  "target_abi_classes_verified": 53,
   "local_tests": {
-    "io.github.aicybridge.core.ProtocolTest": {
-      "tests": 8,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.core.OpenAiModelsClientTest": {
-      "tests": 7,
+    "io.github.aicybridge.core.ChatRequestSanitizerTest": {
+      "tests": 2,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -36,7 +30,37 @@
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.core.ChatRequestSanitizerTest": {
+    "io.github.aicybridge.core.OpenAiModelsClientTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.core.ProtocolTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogPrivacyTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogProviderTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogStoreTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogsScreenTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
@@ -48,25 +72,13 @@
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.hook.NativeCallLoggingTest": {
-      "tests": 6,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.CallLogPrivacyTest": {
-      "tests": 4,
+    "io.github.aicybridge.LegacyModuleConfigTest": {
+      "tests": 3,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "io.github.aicybridge.ModelPickerScreenTest": {
-      "tests": 2,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.CallLogProviderTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
@@ -78,20 +90,8 @@
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.CallLogStoreTest": {
-      "tests": 6,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.hook.SessionRouteArgumentsTest": {
+    "io.github.aicybridge.hook.BindingProfileArgumentsTest": {
       "tests": 2,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.hook.ModeIsolationTest": {
-      "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -102,25 +102,25 @@
       "errors": 0,
       "skipped": 0
     },
+    "io.github.aicybridge.hook.ModeIsolationTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.hook.NativeCallLoggingTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
     "io.github.aicybridge.hook.NativeRequestReportingTest": {
       "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.LegacyModuleConfigTest": {
-      "tests": 3,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.hook.BindingProfileArgumentsTest": {
-      "tests": 2,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.CallLogsScreenTest": {
+    "io.github.aicybridge.hook.SessionRouteArgumentsTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
@@ -130,7 +130,7 @@
   "local_test_total": 81,
   "lint_errors": 0,
   "lint_warnings": 2,
-  "main_dex_classes": 14769,
+  "main_dex_classes": 14770,
   "embedded_bridge_dex_blobs": 3,
   "embedded_bridge_classes": 4,
   "generated_bridge_jvm_tests": 2,
@@ -146,25 +146,11 @@
   "hardware_keystore_verified": false,
   "migration_device_verified": false,
   "vibe_coding_product": true,
-  "source_commit": "050f6f3703e10cc16c9b71bb01e7e7fb7212df52",
+  "source_commit": "a3764b108dd1e5eb184aea3590456f08aec45209",
   "apk_vcs_revision_verified": true,
-  "github_actions_verification": {
-    "run_id": 48239846184,
-    "source_commit": "ad7859d3637565a1a2b7100cb3776f51d38cd389",
-    "conclusion": "success",
-    "identities": [
-      "io.github.aicybridge",
-      "io.github.mqmqgo.aicybridge",
-      "io.github.mqmqgo.aicybridge.preview"
-    ]
-  },
   "github_release": {
-    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1",
-    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.0-preview.1/aicy-openai-bridge-v0.5.0-api102.apk",
-    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48245289168",
-    "asset_state": "uploaded",
-    "asset_bytes": 7505456,
-    "asset_sha256": "a273c87eabfb5c54302397f9f957fd2d5c706223bd65fa671314804f546955a3",
-    "download_verified": true
-  }
+    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.1",
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.1/aicy-openai-bridge-v0.5.1-api102.apk"
+  },
+  "same_signature_update_from_v050_original": true
 }

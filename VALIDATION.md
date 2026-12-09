@@ -1,3 +1,18 @@
+# v0.5.1 预览验证记录
+
+日期 2026-12-09。用户反馈 Aicy 13.2.0 在模块中测试 API 成功，但选择“自定义 API”时提示“连接失败，请重试”。
+
+核对原 APK DEX 后确认 `WorkModeViewModel.prepareMode` 和 `WorkModeCenter.bindConversationChannel` 都先调用账号恢复回调。此回调按 provider ID 查找官方账号恢复组件，模块的本地 provider 不在该组件表中。v0.5.1 为模块唯一的 provider ID 返回宿主的 `Unit`，继续原生渠道检查、后端绑定及模式保存。原有 provider 执行原来的回调。
+
+- 81 项 Gradle 测试通过，lint 0 错误、2 警告。
+- 核对 Aicy 13.2.0 APK 的 53 个相关类，包含实际调用的 `Function2.invoke` 桥接方法。
+- 验证 `io.github.aicybridge` 包名、API102 元数据、运行时 Provider 地址、v2/v3 签名及 16 KiB 对齐。签名与 v0.5.0 原包名 APK 一致，版本号升至 0.5.1（11）。
+- APK 文件 `aicy-openai-bridge-v0.5.1-api102.apk`，SHA-256 `1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9`。APK 内的源码版本为 `a3764b108dd1e5eb184aea3590456f08aec45209`。
+
+待 Flyme 真机复测模式切换和对话。完整校验值见 [分发记录](dist/artifact-verification.json)。
+
+---
+
 # v0.5.0 预览验证记录
 
 日期：2026-12-09。为 Aicy 13.2.0 官方模式中心新增独立“自定义 API”选项，原有模式继续使用原接口。**本项目是 AI 辅助氛围编程（Vibe Coding）的产物。**
