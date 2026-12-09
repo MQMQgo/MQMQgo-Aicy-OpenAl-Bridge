@@ -1,22 +1,28 @@
 # 安装包下载
 
-**本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 当前 v0.4.2 是分发身份调整版，保留 v0.4.1 的兼容修复候选状态，尚未确认真实 Flyme / API102 上的完整运行与闪退恢复。
+**本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** v0.5.0 预览适配 Aicy **13.2.0（13002000）**，尚未在真实 Flyme / API102 手机上运行验证。
 
-| 安装包 | 包名 | 用途 |
-| --- | --- | --- |
-| [原包名覆盖更新包](aicy-openai-bridge-v0.4.2-api102.apk?raw=true) | `io.github.aicybridge` | 已有用户覆盖安装，保留配置及日志 |
-| [LSPosed 官方仓库申请包](aicy-openai-bridge-v0.4.2-lsposed-api102.apk?raw=true) | `io.github.mqmqgo.aicybridge` | 符合维护者命名空间归属规则的新安装身份 |
+[下载 v0.5.0 预览 APK](aicy-openai-bridge-v0.5.0-preview-api102.apk?raw=true) · [GitHub Releases](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1)
 
-**两个包名的数据和 Keystore 互不通用。新包首次安装需重新填写渠道；请仅启用一个版本。** 两个包都使用原发布证书签名。原包名更新不要先卸载或清除数据。
+在 Aicy 官方“选择模式”中新增“自定义 API”，保留原有选项及其原接口。保存渠道后，需要在 Aicy 中手动选择该模式。保留模型列表、Miuix 玻璃底栏、加密配置和独立日志页；日志仅观察自定义模式的客户端。
 
-版本 `0.4.2`（9），minSdk26 / targetSdk35，要求现代 libxposed API102，适配 Aicy 13.1.1（13001001）。保存配置后强行停止并重开 Aicy。源代码对应标签 `v0.4.2`。
+## 安装与旧版共存
 
-- `aicy-openai-bridge-v0.4.2-api102.apk`：7,517,943 字节；SHA-256：`e9568984e12887ff968c0e3314702bfb52ac9515819caa83372937ad8449364e`。
-- `aicy-openai-bridge-v0.4.2-lsposed-api102.apk`：7,517,943 字节；SHA-256：`f12be9f014d89bc63aa9cdc3750093ebe42f92aec5204b1cef8c471cc704895d`。
-- 共同发布证书 SHA-256：`85e5d46dea60f76910f4b62c94333355f4aaccf84904d7659bf67a62284dc7cf`。
+本次重建环境缺少原发布私钥，预览使用**独立签名和包名** `io.github.mqmqgo.aicybridge.preview`，显示“Aicy OpenAI Bridge 预览”。它可并行安装，不能覆盖 v0.4.x。**保留旧模块及数据；在 LSPosed 中关闭旧模块，只启用预览模块并选择 Aicy 作用域。** 首次启用按框架提示重启。
 
-两种身份均完成应用测试，含完整 HTTP200 日志上报链路；协议层测试沿用同一 core。测试汇总为 69 项，无失败、错误或跳过。调试/发布构建及 lint 通过（0 错误、2 警告），签名、对齐、API102 打包与每个包的 Manifest / 运行时 Provider 地址核对通过。
+打开一次预览模块，保存并启用渠道后，强行停止并重开 Aicy，再从模式菜单选择“自定义 API”。后续配置修改也需重开 Aicy。首次空配置加载会尝试迁移已安装、旧发布签名校验通过的旧模块启用渠道，新配置不会被覆盖；旧日志仍在旧应用。完整条件见 [使用说明](../README.md) 与 [模式适配](../docs/native-modes.md)。
 
-安装包先发布在源码仓库，官方仓库建立、填充说明、上传 Release APK 附件和网站索引仍需分别完成。进度见 [分发说明](../docs/lsposed-distribution.md)。历史安装包及校验值继续保留。
+## 校验
 
-当前源码 Release 附件上传返回 HTTP401，请使用本页 `dist/` 下载链接。官方收录申请返回 HTTP403，尚未创建申请或上架。
+- 文件：`aicy-openai-bridge-v0.5.0-preview-api102.apk`
+- 大小：7,505,456 字节
+- SHA-256：`4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c`
+- 预览证书 SHA-256：`9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f`
+- 版本 0.5.0（10），minSdk26 / targetSdk35 / compileSdk37，现代 libxposed API102。
+- 81 项 Gradle 测试与 2 项独立 JVM 回归通过；lint 0 错误、2 警告。52 类原 APK ABI、3 个自有桥接 DEX（共 4 类）、安装身份与 Provider 地址、v2/v3 签名、16 KiB 对齐检查通过。
+
+源码标签 `v0.5.0-preview.1`。完整记录见 [VALIDATION.md](../VALIDATION.md)、[机器可读核对记录](artifact-verification.json)、[全部校验值](SHA256SUMS.txt)。发布私钥及密码不存入公开仓库或 Release。
+
+## 历史版本
+
+Aicy **13.1.1** 请使用 [v0.4.2 原包名版](aicy-openai-bridge-v0.4.2-api102.apk?raw=true) 或 [v0.4.2 官方申请包名版](aicy-openai-bridge-v0.4.2-lsposed-api102.apk?raw=true)。两者适配历史全局接管路径，不是新版独立模式。历史签名核对见 [v0.4.2 记录](artifact-verification-v0.4.2.json)。官方仓库收录尚未完成。

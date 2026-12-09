@@ -1,47 +1,72 @@
 {
-  "apk": "aicy-openai-bridge-v0.4.2-api102.apk",
-  "version_name": "0.4.2",
-  "version_code": 9,
-  "bytes": 7517943,
-  "sha256": "e9568984e12887ff968c0e3314702bfb52ac9515819caa83372937ad8449364e",
-  "signing_certificate_sha256": "85e5d46dea60f76910f4b62c94333355f4aaccf84904d7659bf67a62284dc7cf",
+  "apk": "aicy-openai-bridge-v0.5.0-preview-api102.apk",
+  "application_id": "io.github.mqmqgo.aicybridge.preview",
+  "source_tag": "v0.5.0-preview.1",
+  "version_name": "0.5.0",
+  "version_code": 10,
+  "bytes": 7505456,
+  "sha256": "4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c",
+  "signing_certificate_sha256": "9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f",
+  "same_signature_update_from_v04": false,
+  "parallel_install": true,
+  "old_module_data_deleted": false,
   "libxposed_min_api": 102,
   "libxposed_target_api": 102,
   "miuix_version": "0.9.4",
-  "lint_errors": 0,
-  "lint_warnings": 2,
+  "target_aicy_version": "13.2.0",
+  "target_aicy_version_code": 13002000,
+  "target_apk_sha256": "07717cd71e6a2ff9cdba8be4557efb00851094f33b9a0d4bac824addd335c750",
+  "target_abi_classes_verified": 52,
   "local_tests": {
-    "io.github.aicybridge.CallLogPrivacyTest": {
-      "tests": 4,
+    "io.github.aicybridge.core.ProtocolTest": {
+      "tests": 8,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.CallLogProviderTest": {
-      "tests": 2,
+    "io.github.aicybridge.core.OpenAiModelsClientTest": {
+      "tests": 7,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.CallLogStoreTest": {
+    "io.github.aicybridge.core.OpenAiClientTest": {
       "tests": 6,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.CallLogsScreenTest": {
+    "io.github.aicybridge.core.ChatRequestSanitizerTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "io.github.aicybridge.ConfigStoreTest": {
-      "tests": 8,
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.hook.NativeCallLoggingTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogPrivacyTest": {
+      "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "io.github.aicybridge.ModelPickerScreenTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.CallLogProviderTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
@@ -53,8 +78,20 @@
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.hook.BindingProfileArgumentsTest": {
+    "io.github.aicybridge.CallLogStoreTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.hook.SessionRouteArgumentsTest": {
       "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.hook.ModeIsolationTest": {
+      "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -65,101 +102,50 @@
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.hook.NativeCallLoggingTest": {
-      "tests": 6,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
     "io.github.aicybridge.hook.NativeRequestReportingTest": {
       "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.core.ChatRequestSanitizerTest": {
+    "io.github.aicybridge.LegacyModuleConfigTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "io.github.aicybridge.hook.BindingProfileArgumentsTest": {
       "tests": 2,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "io.github.aicybridge.core.OpenAiClientTest": {
-      "tests": 6,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.core.OpenAiModelsClientTest": {
-      "tests": 7,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "io.github.aicybridge.core.ProtocolTest": {
-      "tests": 8,
+    "io.github.aicybridge.CallLogsScreenTest": {
+      "tests": 2,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     }
   },
-  "target_abi_classes_verified": 25,
-  "embedded_bridge_classes": 1,
+  "local_test_total": 81,
+  "lint_errors": 0,
+  "lint_warnings": 2,
+  "main_dex_classes": 14769,
+  "embedded_bridge_dex_blobs": 3,
+  "embedded_bridge_classes": 4,
+  "generated_bridge_jvm_tests": 2,
+  "generated_bridge_reproducible": true,
+  "manifest_and_runtime_authorities_verified": true,
+  "zipalign_16k_verified": true,
+  "apk_signature_schemes_verified": [
+    "v2",
+    "v3"
+  ],
+  "native_log_backend": "custom_mode_owned_native_interceptor",
   "device_tests_run": false,
   "hardware_keystore_verified": false,
-  "main_dex_classes": 14734,
-  "glass_effect_min_api": 33,
-  "backdrop_blur_min_api": 31,
-  "settings_ui_test_sdks": [
-    29,
-    35
-  ],
-  "uses_dynamic_log_bridge": true,
-  "native_log_backend": "owned_native_interceptor",
-  "generated_bridge_jvm_tests": 1,
-  "generated_bridge_reproducible": true,
-  "distributions": [
-    {
-      "application_id": "io.github.aicybridge",
-      "apk": "aicy-openai-bridge-v0.4.2-api102.apk",
-      "bytes": 7517943,
-      "sha256": "e9568984e12887ff968c0e3314702bfb52ac9515819caa83372937ad8449364e"
-    },
-    {
-      "application_id": "io.github.mqmqgo.aicybridge",
-      "apk": "aicy-openai-bridge-v0.4.2-lsposed-api102.apk",
-      "bytes": 7517943,
-      "sha256": "f12be9f014d89bc63aa9cdc3750093ebe42f92aec5204b1cef8c471cc704895d"
-    }
-  ],
-  "identity_builds": {
-    "legacy": {
-      "identity": "io.github.aicybridge",
-      "tests": {
-        "tests": 69,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      },
-      "lint": {
-        "Warning": 2
-      }
-    },
-    "lsposed": {
-      "identity": "io.github.mqmqgo.aicybridge",
-      "tests": {
-        "tests": 69,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      },
-      "lint": {
-        "Warning": 2
-      }
-    }
-  },
-  "manifest_and_runtime_authorities_verified": true,
-  "unchanged_checks_from_v041": [
-    "target ABI 25 classes",
-    "logging bridge generator JVM and reproducibility"
-  ]
+  "migration_device_verified": false,
+  "vibe_coding_product": true,
+  "source_commit": "642f217a877dac7fcda054fddd39ee89ed7ce8ec",
+  "apk_vcs_revision_verified": true
 }
