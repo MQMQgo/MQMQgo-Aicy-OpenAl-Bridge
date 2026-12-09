@@ -21,7 +21,7 @@ APK 内版本控制信息已核对至源码提交 `642f217a877dac7fcda054fddd39e
 
 空配置迁移只读取已安装、白名单包名且旧发布签名匹配的启用渠道，经受信任的 Aicy UID 转交后重新加密，不覆盖已经保存、禁用或不可读的配置；旧日志不复制。签名拒绝与存储边界有本地回归，手机跨进程迁移及硬件 Keystore 尚未验证。
 
-源码、签名 APK 与标签 `v0.5.0-preview.1` 已推送，预览 Release 已创建。附件上传返回 GitHub HTTP401，核实附件列表为空；Release 正文提供仓库 APK 下载入口，不将创建 Release 等同于附件上传成功。
+源码、签名 APK 与标签 `v0.5.0-preview.1` 已推送。APK 与 SHA256SUMS.txt 已通过[仓库发布工作流](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48240819609)上传到预览 Release；核实两个附件状态为 uploaded，重新下载 Release APK 后 SHA-256 与本地签名产物一致。仓库 dist 目录保留备用下载。
 
 GitHub Actions 的 SDK 默认依赖已下架 `tools` 包，显式改用 `platform-tools` 后，[远端完整检查](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48239846184)通过：协议、应用测试、lint、回调生成、三种安装身份的构建与 Provider / API102 打包核对全部完成。该运行对应 `ad7859d`，应用代码与签名 APK 的源码提交相同。
 

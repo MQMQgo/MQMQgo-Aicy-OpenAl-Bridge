@@ -2,11 +2,11 @@
 
 **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** v0.5.0 预览适配 Aicy **13.2.0（13002000）**，尚未在真实 Flyme / API102 手机上运行验证。
 
-[下载 v0.5.0 预览 APK](aicy-openai-bridge-v0.5.0-preview-api102.apk?raw=true) · [GitHub Releases](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1)
+[下载 v0.5.0 预览 APK](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.0-preview.1/aicy-openai-bridge-v0.5.0-preview-api102.apk) · [仓库备用下载](aicy-openai-bridge-v0.5.0-preview-api102.apk?raw=true) · [GitHub Releases](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1)
 
 在 Aicy 官方“选择模式”中新增“自定义 API”，保留原有选项及其原接口。保存渠道后，需要在 Aicy 中手动选择该模式。保留模型列表、Miuix 玻璃底栏、加密配置和独立日志页；日志仅观察自定义模式的客户端。
 
-Release 已创建，附件上传返回 GitHub HTTP401；请使用上面的 APK 下载入口，文件已保存在仓库 dist 目录。
+签名 APK 和 SHA256SUMS.txt 已作为 Release 附件发布。已从附件下载入口重新下载，SHA-256 与本地签名产物一致；仓库 dist 目录同时提供备用下载。
 
 ## 安装与旧版共存
 

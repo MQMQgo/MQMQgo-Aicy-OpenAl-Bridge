@@ -157,5 +157,14 @@
       "io.github.mqmqgo.aicybridge",
       "io.github.mqmqgo.aicybridge.preview"
     ]
+  },
+  "github_release": {
+    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.0-preview.1",
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.0-preview.1/aicy-openai-bridge-v0.5.0-preview-api102.apk",
+    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48240819609",
+    "asset_state": "uploaded",
+    "asset_bytes": 7505456,
+    "asset_sha256": "4b7567088fac3c4e25e25e90dd7d4a89358e286091788acee06882154d639f1c",
+    "download_verified": true
   }
 }
