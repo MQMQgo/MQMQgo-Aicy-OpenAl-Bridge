@@ -1,11 +1,11 @@
 {
-  "apk": "aicy-openai-bridge-v0.5.1-api102.apk",
+  "apk": "aicy-openai-bridge-v0.5.2-api102.apk",
   "application_id": "io.github.aicybridge",
-  "source_tag": "v0.5.1",
-  "version_name": "0.5.1",
-  "version_code": 11,
+  "source_tag": "v0.5.2",
+  "version_name": "0.5.2",
+  "version_code": 12,
   "bytes": 7505456,
-  "sha256": "1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9",
+  "sha256": "ba18ad3bc482784ca58236149639f81a6343668118ac5d16228dc50ecce2c771",
   "signing_certificate_sha256": "9e8c735ea28a6df7fa325c3b68ea8aebb77511d3da7cde707d32bf0d61b67c4f",
   "same_signature_update_from_v04": false,
   "parallel_install": false,
@@ -16,7 +16,7 @@
   "target_aicy_version": "13.2.0",
   "target_aicy_version_code": 13002000,
   "target_apk_sha256": "07717cd71e6a2ff9cdba8be4557efb00851094f33b9a0d4bac824addd335c750",
-  "target_abi_classes_verified": 53,
+  "target_abi_classes_verified": 56,
   "local_tests": {
     "io.github.aicybridge.core.ChatRequestSanitizerTest": {
       "tests": 2,
@@ -121,16 +121,16 @@
       "skipped": 0
     },
     "io.github.aicybridge.hook.SessionRouteArgumentsTest": {
-      "tests": 2,
+      "tests": 3,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     }
   },
-  "local_test_total": 81,
+  "local_test_total": 82,
   "lint_errors": 0,
   "lint_warnings": 2,
-  "main_dex_classes": 14770,
+  "main_dex_classes": 14772,
   "embedded_bridge_dex_blobs": 3,
   "embedded_bridge_classes": 4,
   "generated_bridge_jvm_tests": 2,
@@ -146,16 +146,12 @@
   "hardware_keystore_verified": false,
   "migration_device_verified": false,
   "vibe_coding_product": true,
-  "source_commit": "a3764b108dd1e5eb184aea3590456f08aec45209",
+  "source_commit": "597d65d6a5a03f2e19c29133e60de60ef13ff052",
   "apk_vcs_revision_verified": true,
   "github_release": {
-    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.1",
-    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.1/aicy-openai-bridge-v0.5.1-api102.apk",
-    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48270808416",
-    "asset_state": "uploaded",
-    "asset_bytes": 7505456,
-    "asset_sha256": "1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9",
-    "download_verified": true
+    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.2",
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.2/aicy-openai-bridge-v0.5.2-api102.apk"
   },
-  "same_signature_update_from_v050_original": true
+  "same_signature_update_from_v050_original": true,
+  "same_signature_update_from_v051": true
 }

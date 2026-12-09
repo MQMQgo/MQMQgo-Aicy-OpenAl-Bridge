@@ -1,3 +1,18 @@
+# v0.5.2 预览验证记录
+
+日期 2026-12-09。v0.5.1 能选中“自定义 API”，发送时却出现 `未知的 AgentChannel: aicy_openai_bridge`。
+
+Aicy 在组装每轮上下文时将会话的 `channel` 转成 `AgentChannel`。旧实现用模块标识占用了该字段。v0.5.2 复制本地后端原有的渠道值，绑定自定义模式时用宿主的 `AgentChannel` 解析器检查该值。`aicy_bridge_mode` 元数据负责选择模型路由和区分默认与自定义记录。会话列表和打开会话时先执行原有可读性检查，再校验会话归属。旧记录在恢复时使用修正了渠道的副本。
+
+- 82 项 Gradle 测试通过，包含原生聊天和悬浮渠道、历史归属及旧记录恢复。lint 0 错误、2 警告。
+- 核对原 Aicy APK 的 56 个相关类。已核实 `LocalConversationBackend.L` 和 `T` 在各自的挂起恢复路径上调用记录校验 `I`，以及恢复方法 `AgentSessionManager.A` 从会话记录的元数据取渠道。
+- 验证包名 `io.github.aicybridge`、版本 0.5.2（12）、API102 元数据、Provider 地址、v2/v3 签名及 16 KiB 对齐。证书与 v0.5.1 一致。
+- APK 文件 `aicy-openai-bridge-v0.5.2-api102.apk`，SHA-256 `ba18ad3bc482784ca58236149639f81a6343668118ac5d16228dc50ecce2c771`。APK 内源码版本 `597d65d6a5a03f2e19c29133e60de60ef13ff052`。
+
+实际发送、会话恢复及切换回默认模式仍待 Flyme 真机复测。[安装包校验记录](dist/artifact-verification.json)
+
+---
+
 # v0.5.1 预览验证记录
 
 日期 2026-12-09。用户反馈 Aicy 13.2.0 在模块中测试 API 成功，但选择“自定义 API”时提示“连接失败，请重试”。
