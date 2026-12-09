@@ -31,6 +31,7 @@ final class NativeModeHooks {
     private final NativeAgentRouting routing;
     private final boolean ready;
     private final ThreadPoolExecutor worker;
+    private final ThreadLocal<String> recordProvider = new ThreadLocal<>();
     private volatile Object[] template;
     private Object backend;
     private volatile boolean active;
@@ -68,13 +69,14 @@ final class NativeModeHooks {
     private void install() throws Throwable {
         Constructor<?> registry = NativeAgentRouting.onlyConstructor(api.type("com.flyme.agentos.app.common.workmode.S"), 6);
         Constructor<?> center = NativeAgentRouting.onlyConstructor(api.type("com.flyme.agentos.app.phone.workmode.h"), 5);
-        Constructor<?> local = NativeAgentRouting.onlyConstructor(api.type("com.flyme.agentos.backend.L0"), 13);
-        Constructor<?> page = api.type("com.flyme.agentos.backend.c1").getDeclaredConstructor(List.class, String.class);
+        Class<?> localBackend = api.type("com.flyme.agentos.backend.L0");
+        Constructor<?> local = NativeAgentRouting.onlyConstructor(localBackend, 13);
         Method select = api.type("com.flyme.agentos.app.phone.workmode.viewmodel.a")
                 .getDeclaredMethod("j", String.class, String.class, api.type("kotlin.coroutines.jvm.internal.ContinuationImpl"));
         Method restoreAuthorization = api.type("com.flyme.agentos.app.phone.workmode.di.WorkModeModuleKt$workModeModule$1$4$1")
                 .getDeclaredMethod("invoke", Object.class, Object.class);
         routing.install();
+        installSessionRecords(localBackend);
 
         module.hook(restoreAuthorization).setExceptionMode(ExceptionMode.PASSTHROUGH)
                 .setId("aicybridge.mode.local.authorization").intercept(chain -> {
@@ -146,26 +148,6 @@ final class NativeModeHooks {
             }
             return chain.proceed();
         });
-        module.hook(page).setId("aicybridge.mode.history.ownership").intercept(chain -> {
-            if (!active) return chain.proceed();
-            List<Object> filtered;
-            List<?> original = (List<?>) chain.getArg(0);
-            if (original.isEmpty()) return chain.proceed();
-            boolean summary;
-            try { summary = api.type("com.flyme.agentos.backend.X").isInstance(original.get(0)); }
-            catch (Throwable error) { diagnostic(error); return chain.proceed(); }
-            if (!summary) return chain.proceed();
-            try {
-                filtered = new ArrayList<>();
-                for (Object value : original) {
-                    Object id = NativeModeApi.get(value, "a"), channel = NativeModeApi.get(id, "a");
-                    if (ModeIsolation.visible((String) NativeModeApi.get(channel, "a"), NativeModeApi.get(value, "i"))) filtered.add(value);
-                }
-            } catch (Throwable error) {
-                diagnostic(error); return chain.proceed();
-            }
-            return filtered.size() == original.size() ? chain.proceed() : chain.proceed(new Object[]{filtered, chain.getArg(1)});
-        });
         for (Method row : api.type("com.flyme.agentos.app.common.ui.components.q").getDeclaredMethods()) {
             Class<?>[] params = row.getParameterTypes();
             if (!row.getName().equals("b") || params.length != 10 || params[0] != String.class || params[1] != String.class) continue;
@@ -176,6 +158,53 @@ final class NativeModeHooks {
             });
         }
         active = true;
+    }
+
+    private void installSessionRecords(Class<?> localBackend) throws ReflectiveOperationException {
+        Class<?> storedSession = api.type("com.flyme.agentos.session.persistence.Q");
+        Class<?> continuation = api.type("kotlin.coroutines.jvm.internal.ContinuationImpl");
+        Method list = localBackend.getDeclaredMethod("L", api.type("com.flyme.agentos.session.L"), continuation);
+        Method load = localBackend.getDeclaredMethod("T", api.type("com.flyme.agentos.backend.L"), continuation);
+        Method readable = localBackend.getDeclaredMethod("I", storedSession);
+        Method restore = api.type("com.flyme.agentos.session.v").getDeclaredMethod("A", storedSession, continuation);
+        for (Method method : new Method[]{list, load}) {
+            module.hook(method).setExceptionMode(ExceptionMode.PASSTHROUGH)
+                    .setId("aicybridge.mode.history.scope." + method.getName()).intercept(chain -> {
+                        if (!active) return chain.proceed();
+                        Object descriptor = NativeModeApi.get(chain.getThisObject(), "l");
+                        String provider = (String) NativeModeApi.get(NativeModeApi.get(descriptor, "a"), "a");
+                        String previous = recordProvider.get();
+                        recordProvider.set(provider);
+                        // Each entry, including coroutine re-entry, scopes only its synchronous record checks.
+                        try { return chain.proceed(); }
+                        finally {
+                            if (previous == null) recordProvider.remove();
+                            else recordProvider.set(previous);
+                        }
+                    });
+        }
+        module.hook(readable).setExceptionMode(ExceptionMode.PASSTHROUGH)
+                .setId("aicybridge.mode.history.ownership").intercept(chain -> {
+                    Object result = chain.proceed();
+                    String provider = recordProvider.get();
+                    if (provider == null || !Boolean.TRUE.equals(result)) return result;
+                    return ModeIsolation.visible(provider, (Map<?, ?>) NativeModeApi.get(chain.getArg(0), "g"));
+                });
+        module.hook(restore).setExceptionMode(ExceptionMode.PASSTHROUGH)
+                .setId("aicybridge.mode.history.restore.legacy").intercept(chain -> {
+                    Object record = chain.getArg(0);
+                    if (!active || record == null) return chain.proceed();
+                    Map<?, ?> metadata = (Map<?, ?>) NativeModeApi.get(record, "g");
+                    Map<?, ?> restored = SessionRouteArguments.restoreMetadata((String) NativeModeApi.get(record, "b"), metadata);
+                    if (restored == metadata) return chain.proceed();
+
+                    // Restore from a corrected copy. The persisted record is managed by Aicy.
+                    Object copy = api.make(storedSession.getName(), NativeModeApi.get(record, "a"), NativeModeApi.get(record, "b"),
+                            NativeModeApi.get(record, "c"), NativeModeApi.get(record, "d"), NativeModeApi.get(record, "e"),
+                            NativeModeApi.get(record, "f"), restored, NativeModeApi.get(record, "h"),
+                            NativeModeApi.get(record, "i"), NativeModeApi.get(record, "j"));
+                    return chain.proceed(new Object[]{copy, chain.getArg(1)});
+                });
     }
 
     private Object provider() throws Throwable {
@@ -230,7 +259,9 @@ final class NativeModeHooks {
     }
 
     private Object session(Object original) throws Throwable {
-        return api.make("com.flyme.agentos.session.G", SessionRouteArguments.custom(original));
+        Object[] args = SessionRouteArguments.custom(original);
+        api.type("com.flyme.agentos.app.common.profile.a").getDeclaredMethod("a", String.class).invoke(null, args[2]);
+        return api.make("com.flyme.agentos.session.G", args);
     }
 
     private void diagnostic(Throwable error) {

@@ -7,25 +7,29 @@ import static org.junit.Assert.*;
 public class ModeIsolationTest {
     @Test public void eachOriginalProviderRetainsItsOwnSessionRoute() {
         for (String provider : new String[]{"local", "workbuddy", "qwenoffice", "dumate"}) {
-            assertFalse(ModeIsolation.ownsConfig(provider, Map.of()));
-            assertTrue(ModeIsolation.visible(provider, provider));
+            Map<String, String> original = Map.of("channel", "phone_chat");
+            assertFalse(ModeIsolation.ownsSession(original));
+            assertTrue(ModeIsolation.visible(provider, original));
         }
     }
     @Test public void channelNameAloneCannotActivateTheCustomClient() {
-        assertFalse(ModeIsolation.ownsConfig(ModeIsolation.SESSION_CHANNEL, Map.of()));
-        assertFalse(ModeIsolation.ownsConfig("local", Map.of("aicy_bridge_mode", ModeIsolation.PROVIDER)));
-        assertTrue(ModeIsolation.ownsConfig(ModeIsolation.SESSION_CHANNEL, Map.of("aicy_bridge_mode", ModeIsolation.PROVIDER)));
+        assertFalse(ModeIsolation.ownsSession(Map.of("channel", ModeIsolation.LEGACY_CHANNEL)));
+        assertFalse(ModeIsolation.ownsSession(Map.of(ModeIsolation.METADATA_KEY, "workbuddy")));
+        assertTrue(ModeIsolation.ownsSession(Map.of("channel", "phone_chat", ModeIsolation.METADATA_KEY, ModeIsolation.PROVIDER)));
     }
-    @Test public void customSessionsAreNotAlsoListedAsDefaultLocalSessions() {
-        assertTrue(ModeIsolation.visible(ModeIsolation.PROVIDER, ModeIsolation.SESSION_CHANNEL));
-        assertFalse(ModeIsolation.visible("local", ModeIsolation.SESSION_CHANNEL));
-        assertFalse(ModeIsolation.visible(ModeIsolation.PROVIDER, "chat"));
+    @Test public void recordsSharingTheNativeChannelRemainIsolatedByMode() {
+        Map<String, String> custom = Map.of("channel", "phone_chat", ModeIsolation.METADATA_KEY, ModeIsolation.PROVIDER);
+        Map<String, String> original = Map.of("channel", "phone_chat");
+        assertTrue(ModeIsolation.visible(ModeIsolation.PROVIDER, custom));
+        assertFalse(ModeIsolation.visible("local", custom));
+        assertFalse(ModeIsolation.visible(ModeIsolation.PROVIDER, original));
+        assertTrue(ModeIsolation.visible("local", original));
     }
     @Test public void changingTheSelectedUiModeDoesNotChangeSessionOwnership() {
-        Map<String, String> stored = Map.of("aicy_bridge_mode", ModeIsolation.PROVIDER);
+        Map<String, String> stored = Map.of(ModeIsolation.METADATA_KEY, ModeIsolation.PROVIDER);
         for (String selected : new String[]{"default", "workbuddy", "qwenoffice", "dumate"}) {
-            assertTrue(ModeIsolation.ownsConfig(ModeIsolation.SESSION_CHANNEL, stored));
-            assertFalse(ModeIsolation.ownsConfig(selected, stored));
+            assertTrue(ModeIsolation.visible(selected, stored));
         }
+        assertTrue(ModeIsolation.ownsSession(stored));
     }
 }

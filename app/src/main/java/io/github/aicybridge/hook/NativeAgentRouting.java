@@ -56,7 +56,7 @@ final class NativeAgentRouting {
 
         module.hook(factory).setExceptionMode(ExceptionMode.PASSTHROUGH).setId("aicybridge.mode.runtime.scope").intercept(chain -> {
             Object configArg = chain.getArg(1);
-            if (sessionConfig.isInstance(configArg) && ModeIsolation.ownsConfig(NativeModeApi.get(configArg, "c"), (Map<?, ?>) NativeModeApi.get(configArg, "e"))) {
+            if (sessionConfig.isInstance(configArg) && ModeIsolation.ownsSession((Map<?, ?>) NativeModeApi.get(configArg, "e"))) {
                 if (!active) throw api.error("自定义 API 适配尚未加载完成");
                 return creatingRuntime.during(chain::proceed);
             }

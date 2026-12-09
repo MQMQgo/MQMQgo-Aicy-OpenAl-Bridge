@@ -22,7 +22,6 @@ final class NativeModeApi {
     private static final String BACKEND = "com.flyme.agentos.backend.";
     final ClassLoader loader;
     final NativeModeBridge bridge;
-    static final String SESSION_CHANNEL = ModeIsolation.SESSION_CHANNEL;
     final Object unit, channel, pair;
     private final Map<String, Class<?>> types = new HashMap<>();
 
