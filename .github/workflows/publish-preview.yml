@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-v0.5.2
+  group: publish-v0.5.3
   cancel-in-progress: false
 
 jobs:
@@ -19,14 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v0.5.2
+          ref: v0.5.3
       - name: Verify the reviewed signed APK
         run: |
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path
-          expected = 'ba18ad3bc482784ca58236149639f81a6343668118ac5d16228dc50ecce2c771'
-          apk = Path('dist/aicy-openai-bridge-v0.5.2-api102.apk')
+          expected = '4564eddbd5ccc68b51b659b3cd5ae67ae02310994a6bed0e51d1d78235ca27eb'
+          apk = Path('dist/aicy-openai-bridge-v0.5.3-api102.apk')
           metadata = json.loads(Path('dist/artifact-verification.json').read_text())
           assert metadata['sha256'] == expected
           assert metadata['application_id'] == 'io.github.aicybridge'
@@ -39,12 +39,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          release_tag=v0.5.2
-          apk_name=aicy-openai-bridge-v0.5.2-api102.apk
+          release_tag=v0.5.3
+          apk_name=aicy-openai-bridge-v0.5.3-api102.apk
           asset_api="repos/$GH_REPO/releases/tags/$release_tag"
-          existing_digest=$(gh api "$asset_api" --jq '.assets[] | select(.name == "aicy-openai-bridge-v0.5.2-api102.apk") | .digest')
+          existing_digest=$(gh api "$asset_api" --jq '.assets[] | select(.name == "aicy-openai-bridge-v0.5.3-api102.apk") | .digest')
           if [ -z "$existing_digest" ]; then
-            gh release upload "$release_tag" "dist/$apk_name#v0.5.2 APK（原包名）"
+            gh release upload "$release_tag" "dist/$apk_name#v0.5.3 APK（原包名）"
           else
             checksum=$(sha256sum "dist/$apk_name")
             test "$existing_digest" = "sha256:${checksum%% *}"
