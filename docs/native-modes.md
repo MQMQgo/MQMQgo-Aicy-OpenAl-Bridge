@@ -6,6 +6,7 @@ v0.5.0 将自定义 API 注册为官方模式中心的独立 provider / channel�
 
 - 模式 provider ID：`io.github.mqmqgo.aicybridge.custom_api`，channel ID：`openai`，显示名“自定义 API”。
 - 在 `common.workmode.S` 构造完成后复制 provider Map 并追加自己的绑定，在 `phone.workmode.h` 构造完成后复制列表并追加自己的条目。
+- v0.5.1 在 Aicy 的模式初始化回调中为模块的 provider ID 返回本地就绪结果。Aicy 本来会在选择和绑定时按 ID 查找官方账号恢复组件，找不到新增 provider 的组件时会在连接后端前报错。随后仍由原生流程检查模块渠道状态、绑定后端并保存选择。其他 provider 调用原来的账号恢复逻辑。
 - 未配置或关闭渠道时，选择新增条目仅打开模块设置，不持久化新选择；原有选项的选择流程原样继续。
 - 自定义后端复用原生 `backend.L0`，复制 MAIN / FLOATING 会话配置，使用独立文件子目录及自己的 descriptor。
 - 会话归属保存在 `session.G.channel = aicy_openai_bridge` 及 metadata 的 `aicy_bridge_mode`；运行时必须同时匹配才进入自定义路由。metadata 不包含 API Key、端点或模型凭据。

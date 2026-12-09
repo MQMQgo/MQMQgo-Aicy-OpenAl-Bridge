@@ -38,6 +38,11 @@ def verify(apk):
     }
     methods = {
         'com.flyme.agentos.app.phone.workmode.viewmodel.a': [('j', '(Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;')],
+        'com.flyme.agentos.app.phone.workmode.h': [('B', '(Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;')],
+        'com.flyme.agentos.app.phone.workmode.di.WorkModeModuleKt$workModeModule$1$4$1': [
+            ('invoke', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;'),
+            ('invoke', '(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;'),
+        ],
         'com.flyme.agentos.agent.domain.di.g': [('invoke', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;')],
         'G9.c': [('M', '(Ljava/io/OutputStream;Lc7/i;Z)V')],
         'io.ktor.client.f': [('a', '(Lkotlin/jvm/functions/Function1;)Lio/ktor/client/b;')],
@@ -52,7 +57,7 @@ def verify(apk):
     }
     fields = {
         'com.flyme.agentos.app.common.workmode.S': ['e'],
-        'com.flyme.agentos.app.phone.workmode.h': ['a', 'g'],
+        'com.flyme.agentos.app.phone.workmode.h': ['a', 'e', 'g'],
         'com.flyme.agentos.app.phone.workmode.di.f': ['a'],
         'com.flyme.agentos.backend.L0': list('abcdefghijkl'),
         'com.flyme.agentos.backend.q': ['a'],

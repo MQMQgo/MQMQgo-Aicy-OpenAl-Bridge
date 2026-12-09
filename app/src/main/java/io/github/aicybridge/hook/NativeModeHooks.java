@@ -72,8 +72,16 @@ final class NativeModeHooks {
         Constructor<?> page = api.type("com.flyme.agentos.backend.c1").getDeclaredConstructor(List.class, String.class);
         Method select = api.type("com.flyme.agentos.app.phone.workmode.viewmodel.a")
                 .getDeclaredMethod("j", String.class, String.class, api.type("kotlin.coroutines.jvm.internal.ContinuationImpl"));
+        Method restoreAuthorization = api.type("com.flyme.agentos.app.phone.workmode.di.WorkModeModuleKt$workModeModule$1$4$1")
+                .getDeclaredMethod("invoke", Object.class, Object.class);
         routing.install();
 
+        module.hook(restoreAuthorization).setExceptionMode(ExceptionMode.PASSTHROUGH)
+                .setId("aicybridge.mode.local.authorization").intercept(chain -> {
+                    // The local provider uses the saved channel. It has no account bootstrap in Aicy's DI registry.
+                    if (active && NativeModeApi.PROVIDER.equals(chain.getArg(0))) return api.unit;
+                    return chain.proceed();
+                });
         module.hook(local).setId("aicybridge.mode.local.template").intercept(chain -> {
             Object result = chain.proceed();
             if (active) try {
