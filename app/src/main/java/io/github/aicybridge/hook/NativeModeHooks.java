@@ -229,7 +229,9 @@ final class NativeModeHooks {
                 : api.type("com.flyme.agentos.backend.q").getField("a").get(null);
         Object status = api.readOnly(api.state(auth));
         Object signOut = api.bridge.callback(1, (p, m, args) -> api.unit);
-        Object channel = api.make("com.flyme.agentos.app.phone.workmode.i", NativeModeApi.CHANNEL, "OpenAI 兼容", true);
+        // LocalConversationBackend.send never calls onTurnAccepted. Enabling supportsStopAfterSend
+        // makes Aicy require the missing turn callback as soon as send returns.
+        Object channel = api.make("com.flyme.agentos.app.phone.workmode.i", NativeModeApi.CHANNEL, "OpenAI 兼容", false);
         Object policy = api.make("com.flyme.agentos.app.common.workmode.U", true, true);
         return api.make("com.flyme.agentos.app.phone.workmode.di.f", NativeModeApi.PROVIDER, NativeModeApi.NAME,
                 status, Collections.singletonList(channel), signOut, api.state(false), false, policy, null);

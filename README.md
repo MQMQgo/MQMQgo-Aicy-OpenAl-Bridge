@@ -2,7 +2,7 @@
 
 为 **Aicy 助手 13.2.0** 的官方“选择模式”菜单新增 **自定义 API**，使用自己的 OpenAI 兼容 Chat Completions 服务。保留默认、WorkBuddy、千问办公、百度搭子等原有选项；原有选项继续使用各自的接口。采用现代 **libxposed API 102**。
 
-> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.3 修正自定义模式的流式超时配置，仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
+> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.3 修正自定义模式发送时的空值异常与流式超时配置，仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
 
 ## v0.5.3 预览版
 

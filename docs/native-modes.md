@@ -9,6 +9,7 @@ v0.5.0 将自定义 API 注册为官方模式中心的独立 provider / channel�
 - v0.5.1 在 Aicy 的模式初始化回调中为模块的 provider ID 返回本地就绪结果。Aicy 本来会在选择和绑定时按 ID 查找官方账号恢复组件，找不到新增 provider 的组件时会在连接后端前报错。随后仍由原生流程检查模块渠道状态、绑定后端并保存选择。其他 provider 调用原来的账号恢复逻辑。
 - 未配置或关闭渠道时，选择新增条目仅打开模块设置，不持久化新选择；原有选项的选择流程原样继续。
 - 自定义后端复用原生 `backend.L0`，复制 MAIN / FLOATING 会话配置，使用独立文件子目录及自己的 descriptor。
+- v0.5.3 将自定义渠道的 `supportsStopAfterSend` 设为 `false`。`LocalConversationBackend.send` 会启动本地会话生成，但不调用 `onTurnAccepted`。此前标为支持时，`ChatViewModel.sendBackendMessage` 会在发送返回后要求该回调，抛出 `Required value was null.`。
 - v0.5.2 保留本地后端原有的 `session.G.channel`，供 Aicy 的 `AgentChannel` 校验及上下文组装使用。会话归属由 metadata 的 `aicy_bridge_mode` 标记。该标记会随会话保存，供模型路由与历史过滤使用。
 - 旧版本留下的带标记会话若保存了 `aicy_openai_bridge` 渠道，会在恢复时根据会话类型使用 `phone_chat` 或 `floating`。修正发生在传给恢复流程的副本中。
 - 路由由会话配置决定，不读取全局当前菜单值。切换模式不会把已创建的原生会话客户端改到另一服务商。
