@@ -1,3 +1,5 @@
+> 此文件保留 v0.4.2 / Aicy 13.1.1 的官方分发申请资料，尚未完成收录。当前 v0.5.0 是独立签名、独立包名的 Aicy 13.2.0 预览版，安装与数据迁移请看 [当前说明](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/blob/main/README.md)，不要将旧申请包当作本次预览更新。
+
 # Aicy OpenAl Bridge
 
 为魅族 **Aicy 助手 13.1.1（13001001）** 接入自有 OpenAI 兼容 Chat Completions API 的现代 LSPosed 模块，要求 **libxposed API102**，Android 8.0（API26）及以上。

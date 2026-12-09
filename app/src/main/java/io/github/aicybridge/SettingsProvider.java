@@ -39,9 +39,21 @@ public final class SettingsProvider extends ContentProvider {
             ConfigStore.Settings settings = store.read();
             Bundle result = new Bundle();
             result.putBoolean("enabled", settings.enabled);
+            result.putBoolean("configured", settings.hasSavedConfig);
             result.putString("base_url", settings.baseUrl);
             result.putString("api_key", settings.enabled ? settings.apiKey : "");
             result.putString("model", settings.model);
+            return result;
+        }
+        if ("import_legacy_config".equals(method)) {
+            if (!LegacyModuleConfig.trusted(getContext(), arg)) throw new SecurityException("Untrusted legacy module");
+            Bundle result = new Bundle();
+            try {
+                boolean enabled = extras != null && extras.getBoolean("enabled", false);
+                boolean imported = enabled && store.importIfEmpty(extras.getString("base_url", ""),
+                        extras.getString("api_key", ""), extras.getString("model", ""));
+                result.putBoolean("ok", imported);
+            } catch (Exception invalid) { result.putBoolean("ok", false); }
             return result;
         }
         if ("report_status".equals(method)) {

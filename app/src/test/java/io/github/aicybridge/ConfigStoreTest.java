@@ -26,6 +26,29 @@ public class ConfigStoreTest {
         store = new ConfigStore(prefs, secrets);
     }
 
+    @Test public void migrationReencryptsIntoAnEmptyStoreAndPersists() throws Exception {
+        assertTrue(store.importIfEmpty("https://legacy.test/v1", "legacy-key", "legacy-model"));
+        ConfigStore.Settings saved = new ConfigStore(prefs, new TestSecrets()).read();
+        assertTrue(saved.enabled); assertTrue(saved.hasSavedConfig);
+        assertEquals("https://legacy.test/v1", saved.baseUrl); assertEquals("legacy-model", saved.model);
+        assertEquals("legacy-key", saved.apiKey);
+        assertNotEquals("legacy-key", prefs.getString("encrypted_api_key", ""));
+    }
+
+    @Test public void migrationNeverOverwritesADisabledOrUnreadableExistingProfile() throws Exception {
+        store.save(false, "https://example.test/v1", "test-key", "model-one");
+        Map<String, ?> before = prefs.getAll();
+        secrets.failRead = true;
+        assertFalse(store.importIfEmpty("https://other.test/v1", "other-key", "other-model"));
+        assertEquals(before, prefs.getAll());
+    }
+
+    @Test public void invalidMigrationLeavesEmptyStoreAvailableForManualConfiguration() throws Exception {
+        try { store.importIfEmpty("http://insecure.test/v1", "legacy-key", "legacy-model"); fail(); }
+        catch (java.io.IOException expected) { }
+        assertFalse(store.read().hasSavedConfig); assertTrue(prefs.getAll().isEmpty());
+    }
+
     @Test public void savedProfileRestoresInANewStoreAndSurvivesDisabling() throws Exception {
         store.save(true, "https://example.test/v1", "test-key", "model-one");
         ConfigStore restored = new ConfigStore(prefs, new TestSecrets());

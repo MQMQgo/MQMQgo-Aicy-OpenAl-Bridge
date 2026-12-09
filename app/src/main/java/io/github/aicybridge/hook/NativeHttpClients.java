@@ -63,7 +63,8 @@ public final class NativeHttpClients {
         });
 
         try {
-            return abi.create.invoke(null, abi.factoryInstance.get(null), configureClient);
+            return abi.factoryInstance == null ? abi.create.invoke(null, configureClient)
+                    : abi.create.invoke(null, abi.factoryInstance.get(null), configureClient);
         } catch (InvocationTargetException failure) {
             throw failure.getCause();
         }
@@ -78,9 +79,12 @@ public final class NativeHttpClients {
         Layout(ClassLoader loader) throws ReflectiveOperationException {
             if (loader == null) throw new IllegalArgumentException("Target class loader is missing");
             function = Class.forName("kotlin.jvm.functions.Function1", false, loader);
-            config = Class.forName("io.ktor.client.c", false, loader);
+            boolean modern;
+            try { Class.forName("bi.U", false, loader); modern = false; }
+            catch (ClassNotFoundException absent) { modern = true; }
+            config = Class.forName(modern ? "io.ktor.client.d" : "io.ktor.client.c", false, loader);
             engineConfig = Class.forName("io.ktor.client.engine.okhttp.c", false, loader);
-            builder = Class.forName("bi.U", false, loader);
+            builder = Class.forName(modern ? "ei.T" : "bi.U", false, loader);
             Class<?> engineFactory = Class.forName("io.ktor.client.engine.okhttp.a", false, loader);
             Class<?> factories = Class.forName("io.ktor.client.f", false, loader);
             Class<?> client = Class.forName("io.ktor.client.b", false, loader);
@@ -90,9 +94,9 @@ public final class NativeHttpClients {
             configureOkHttp = field(engineConfig, "a", function);
             okHttpRedirects = field(builder, "i", boolean.class);
             okHttpSslRedirects = field(builder, "j", boolean.class);
-            factoryInstance = field(engineFactory, "a", engineFactory);
-            create = factories.getDeclaredMethod("a", engineFactory, function);
-            if (!Modifier.isStatic(factoryInstance.getModifiers()) || !Modifier.isStatic(create.getModifiers())
+            factoryInstance = modern ? null : field(engineFactory, "a", engineFactory);
+            create = modern ? factories.getDeclaredMethod("a", function) : factories.getDeclaredMethod("a", engineFactory, function);
+            if (factoryInstance != null && !Modifier.isStatic(factoryInstance.getModifiers()) || !Modifier.isStatic(create.getModifiers())
                     || create.getReturnType() != client) {
                 throw new NoSuchMethodException("Unexpected native Ktor factory shape");
             }

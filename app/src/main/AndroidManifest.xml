@@ -3,13 +3,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <package android:name="com.meizu.voiceassistant" />
+        <package android:name="io.github.aicybridge" />
+        <package android:name="io.github.mqmqgo.aicybridge" />
     </queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/ic_bridge"
-        android:label="Aicy OpenAI Bridge"
+        android:label="${moduleLabel}"
         android:supportsRtl="true"
         android:theme="@style/Theme.AicyBridge"
         android:usesCleartextTraffic="false">

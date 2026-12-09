@@ -17,8 +17,8 @@ import io.github.aicybridge.BuildConfig;
 /** Modern libxposed API 102 entry, restricted to the verified Aicy release. */
 public final class BridgeModule extends XposedModule {
     public static final String TARGET_PACKAGE = "com.meizu.voiceassistant";
-    public static final long TARGET_VERSION_CODE = 13001001L;
-    public static final String TARGET_VERSION_NAME = "13.1.1";
+    public static final long TARGET_VERSION_CODE = 13002000L;
+    public static final String TARGET_VERSION_NAME = "13.2.0";
     private static final Uri PROVIDER_URI = Uri.parse("content://" + BuildConfig.APPLICATION_ID + ".settings");
     private static final String TAG = "AicyBridge";
 
@@ -62,12 +62,12 @@ public final class BridgeModule extends XposedModule {
         try {
             PackageInfo target = context.getPackageManager().getPackageInfo(TARGET_PACKAGE, 0);
             long code = Build.VERSION.SDK_INT >= 28 ? target.getLongVersionCode() : target.versionCode;
-            if (code != TARGET_VERSION_CODE || !TARGET_VERSION_NAME.equals(target.versionName)) {
-                reportStatus(context, "unsupported_version");
-                log(Log.WARN, TAG, "Unsupported Aicy release; hooks were not installed");
+            if (code == TARGET_VERSION_CODE && TARGET_VERSION_NAME.equals(target.versionName)) {
+                NativeModeHooks.install(this, context, loader);
                 return;
             }
-            AicyHooks.install(this, context, loader);
+            reportStatus(context, "unsupported_version");
+            log(Log.WARN, TAG, "Unsupported Aicy release; hooks were not installed");
         } catch (Throwable error) {
             reportStatus(context, "hook_error");
             try { new io.github.aicybridge.CallLogReporter(context, "", "", "").diagnostic("module", "hook_init", error); }
@@ -80,7 +80,7 @@ public final class BridgeModule extends XposedModule {
     public static Bundle readConfig(Context context) {
         try {
             Bundle result = context.getContentResolver().call(PROVIDER_URI, "get_config", null, null);
-            return result == null ? new Bundle() : result;
+            return result == null ? new Bundle() : io.github.aicybridge.LegacyModuleConfig.importOnce(context, PROVIDER_URI, result);
         } catch (RuntimeException unavailable) {
             return new Bundle(); // Missing, stopped or untrusted module config keeps replacement off.
         }

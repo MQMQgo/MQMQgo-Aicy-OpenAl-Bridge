@@ -126,7 +126,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun refreshStatus() { state = state.copy(status = store.statusCode(), statusTime = store.statusTime()) }
+    fun refreshStatus() {
+        state = state.copy(status = store.statusCode(), statusTime = store.statusTime())
+        // An empty parallel install can receive a migrated profile from the trusted Aicy process.
+        if (!state.loading && !state.configured && state.url == "https://api.openai.com/v1" && state.model.isBlank() && state.key.isBlank()) {
+            viewModelScope.launch {
+                val saved = withContext(Dispatchers.IO) { store.read() }
+                if (saved.hasSavedConfig && !state.configured && state.url == "https://api.openai.com/v1" && state.model.isBlank() && state.key.isBlank()) loadProfile()
+            }
+        }
+    }
     fun showMessage(message: String) { state = state.copy(message = message, isError = false) }
     fun cancelTest() { activeCall?.cancel() }
 

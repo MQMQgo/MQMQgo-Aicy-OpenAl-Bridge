@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Build two module-owned Kotlin callback adapters, using only public contracts.
+
+These adapters load under the target class loader. Native Kotlin objects never
+cross into the module's separate Kotlin runtime. No vendor implementation or
+Kotlin implementation is included in the generated DEX.
+"""
+import argparse
+import base64
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+
+def callback_class(name, arity, reference=False):
+    pool, ids = [], {}
+    u2 = lambda n: struct.pack('>H', n)
+    u4 = lambda n: struct.pack('>I', n)
+
+    def entry(key, make):
+        if key not in ids:
+            value = make()
+            ids[key] = len(pool) + 1
+            pool.append(value)
+        return ids[key]
+
+    def utf(value):
+        data = value.encode()
+        return entry(('u', value), lambda: b'\x01' + u2(len(data)) + data)
+
+    def cls(value):
+        return entry(('c', value), lambda: b'\x07' + u2(utf(value)))
+
+    def string(value):
+        return entry(('s', value), lambda: b'\x08' + u2(utf(value)))
+
+    def member(tag, owner, method, desc):
+        nt = entry(('nt', method, desc), lambda: b'\x0c' + u2(utf(method)) + u2(utf(desc)))
+        return entry((tag, owner, method, desc), lambda: bytes([tag]) + u2(cls(owner)) + u2(nt))
+
+    parent = 'kotlin/jvm/internal/FunctionReferenceImpl' if reference else 'kotlin/coroutines/jvm/internal/SuspendLambda'
+    own, super_ = cls(name), cls(parent)
+    interface = cls('kotlin/jvm/functions/Function' + str(arity))
+    obj = cls('java/lang/Object')
+    field_type = 'Ljava/lang/reflect/InvocationHandler;'
+    callback = member(9, name, 'callback', field_type)
+    dispatch = member(11, 'java/lang/reflect/InvocationHandler', 'invoke',
+                      '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;')
+    code_name = utf('Code')
+    descriptor = '(' + 'Ljava/lang/Object;' * arity + ')Ljava/lang/Object;'
+    if reference:
+        init = member(10, parent, '<init>', '(ILjava/lang/Class;Ljava/lang/String;Ljava/lang/String;I)V')
+        # ldc_w is deterministic even when the constant pool is small.
+        ctor = (b'\x2a\x04\x13' + u2(own) + b'\x13' + u2(string('invoke'))
+                + b'\x13' + u2(string(descriptor)) + b'\x03\xb7' + u2(init))
+    else:
+        init = member(10, parent, '<init>', '(I)V')
+        ctor = b'\x2a' + bytes([3 + arity]) + b'\xb7' + u2(init)
+    ctor += b'\x2a\x2b\xb5' + u2(callback) + b'\xb1'
+
+    def forwarded(count):
+        code = b'\x2a\xb4' + u2(callback) + b'\x2a\x01' + bytes([3 + count]) + b'\xbd' + u2(obj)
+        for i in range(count):
+            code += b'\x59' + bytes([3 + i, 0x2b + i]) + b'\x53'
+        return code + b'\xb9' + u2(dispatch) + b'\x04\x00\xb0'
+
+    def method(flags, method_name, desc, stack, locals_, code):
+        body = u2(stack) + u2(locals_) + u4(len(code)) + code + u2(0) + u2(0)
+        return u2(flags) + u2(utf(method_name)) + u2(utf(desc)) + u2(1) + u2(code_name) + u4(len(body)) + body
+
+    methods = [method(1, '<init>', '(' + field_type + ')V', 6, 2, ctor),
+               method(17, 'invoke', descriptor, 7, arity + 1, forwarded(arity))]
+    if not reference:
+        methods.append(method(4, 'invokeSuspend', '(Ljava/lang/Object;)Ljava/lang/Object;', 7, 2, forwarded(1)))
+    fields = u2(18) + u2(utf('callback')) + u2(utf(field_type)) + u2(0)
+    return (b'\xca\xfe\xba\xbe' + u2(0) + u2(49) + u2(len(pool) + 1) + b''.join(pool)
+            + u2(49) + u2(own) + u2(super_) + u2(1) + u2(interface)
+            + u2(1) + fields + u2(len(methods)) + b''.join(methods) + u2(0))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME'))
+    parser.add_argument('--output', default='app/src/main/java/io/github/aicybridge/hook/NativeModeBridge.java')
+    args = parser.parse_args()
+    if not args.sdk:
+        parser.error('Set ANDROID_HOME or --sdk')
+    java = str(Path(os.environ['JAVA_HOME']) / 'bin/java') if os.environ.get('JAVA_HOME') else 'java'
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        inputs = []
+        for simple, arity, reference in [('ModeFunction1', 1, True), ('ModeFunction3', 3, False)]:
+            path = root / (simple + '.class')
+            path.write_bytes(callback_class('io/github/aicybridge/nativebridge/' + simple, arity, reference))
+            inputs.append(str(path))
+        subprocess.run([java, '-cp', str(Path(args.sdk) / 'build-tools/37.0.0/lib/d8.jar'),
+                        'com.android.tools.r8.D8', '--min-api', '26', '--output', temp, *inputs], check=True)
+        encoded = base64.b64encode((root / 'classes.dex').read_bytes()).decode()
+    source = '''package io.github.aicybridge.hook;
+
+import android.util.Base64;
+import dalvik.system.InMemoryDexClassLoader;
+import java.lang.reflect.InvocationHandler;
+import java.nio.ByteBuffer;
+
+/** Generated by tools/generate_mode_bridge.py; two module-owned Kotlin adapters. */
+final class NativeModeBridge {
+    private static final String DEX = "''' + encoded + '''";
+    private final ClassLoader loader;
+
+    NativeModeBridge(ClassLoader target) {
+        loader = new InMemoryDexClassLoader(ByteBuffer.wrap(Base64.decode(DEX, Base64.DEFAULT)), target);
+    }
+
+    Object callback(int arity, InvocationHandler handler) throws ReflectiveOperationException {
+        return loader.loadClass("io.github.aicybridge.nativebridge.ModeFunction" + arity)
+                .getConstructor(InvocationHandler.class).newInstance(handler);
+    }
+}
+'''
+    Path(args.output).write_text(source)
+    print('Generated two module-owned native callback adapters')
+
+
+if __name__ == '__main__':
+    main()

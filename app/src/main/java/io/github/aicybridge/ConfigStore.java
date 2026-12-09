@@ -77,6 +77,16 @@ public final class ConfigStore {
         saveProfile(enabled, baseUrl, apiKey, model, false);
     }
 
+    /** One-time migration into an empty install; unreadable or disabled saved profiles still count. */
+    public boolean importIfEmpty(String baseUrl, String apiKey, String model)
+            throws GeneralSecurityException, IOException {
+        synchronized (WRITE_LOCK) {
+            if (read().hasSavedConfig) return false;
+            save(true, baseUrl, apiKey, model);
+            return true;
+        }
+    }
+
     /** Empty editor text may retain an existing encrypted key without decrypting/re-encrypting it. */
     public void saveProfile(boolean enabled, String baseUrl, String enteredKey, String model, boolean keepKey)
             throws GeneralSecurityException, IOException {

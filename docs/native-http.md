@@ -1,3 +1,5 @@
+> v0.5.0 uses Aicy 13.2.0 and a separate native router for the custom mode; see [native modes](native-modes.md). The mapping below describes the historical 13.1.1 adapter. In 13.2.0 the Ktor factory takes one Function1, the client config is `io.ktor.client.d`, the builder is `ei.T`, and the interceptor contract is `ei.M.intercept(ei.L):ei.g0`.
+
 # Native HTTP isolation
 
 The hook creates a separate Ktor client with the target APK's own transport classes. It does not reuse the app's authenticated HTTP factory, shared engine, request plugin configuration, or cookie storage. TLS verification remains at the transport defaults. Both Ktor and OkHttp redirects are disabled, so the configured API credential is not forwarded through a redirected request.

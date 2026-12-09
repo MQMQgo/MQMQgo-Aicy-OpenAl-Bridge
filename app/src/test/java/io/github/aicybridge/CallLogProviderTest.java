@@ -42,6 +42,8 @@ public class CallLogProviderTest {
         Bundle start = CallLogStoreTest.start("untrusted");
         try { provider.call("call_log_start", null, start); fail(); }
         catch (SecurityException expected) { }
+        try { provider.call("import_legacy_config", "io.github.aicybridge", new Bundle()); fail(); }
+        catch (SecurityException expected) { }
         try { provider.call("call_log_finish", null, CallLogStoreTest.end(start, "response", 200, "")); fail(); }
         catch (SecurityException expected) { }
     }

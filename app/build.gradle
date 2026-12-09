@@ -7,7 +7,7 @@ plugins {
 // Keep the original install identity for existing users. The LSPosed repository
 // requires a namespace owned by the submitting GitHub account.
 def moduleApplicationId = providers.gradleProperty('moduleApplicationId').getOrElse('io.github.aicybridge')
-if (!(moduleApplicationId in ['io.github.aicybridge', 'io.github.mqmqgo.aicybridge'])) {
+if (!(moduleApplicationId in ['io.github.aicybridge', 'io.github.mqmqgo.aicybridge', 'io.github.mqmqgo.aicybridge.preview'])) {
     throw new GradleException('Unsupported moduleApplicationId')
 }
 
@@ -22,8 +22,9 @@ android {
         applicationId moduleApplicationId
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '0.4.2'
+        versionCode 10
+        versionName '0.5.0'
+        manifestPlaceholders = [moduleLabel: moduleApplicationId.endsWith('.preview') ? 'Aicy OpenAI Bridge 预览' : 'Aicy OpenAI Bridge']
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'TARGET_PACKAGE', '"com.meizu.voiceassistant"'
         buildConfigField 'String', 'TARGET_CERT_SHA256', '"94153299d67ab1b37a39ed5fe17e893df87084fb129077be51863bcbd9132336"'

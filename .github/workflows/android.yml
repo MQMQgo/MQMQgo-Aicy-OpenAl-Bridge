@@ -22,11 +22,16 @@ jobs:
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
       - name: Test, build, and lint
         run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
-      - name: Verify native logger generation
+      - name: Verify native callback generation
         run: |
           python3 tools/test_log_bridge_generator.py
+          python3 tools/test_mode_bridge_generator.py
           python3 tools/generate_log_bridge.py --output "$RUNNER_TEMP/NativeLogBridge.java"
           cmp app/src/main/java/io/github/aicybridge/hook/NativeLogBridge.java "$RUNNER_TEMP/NativeLogBridge.java"
+          python3 tools/generate_log_bridge.py --target 13.2.0 --output "$RUNNER_TEMP/NativeLogBridge132.java"
+          cmp app/src/main/java/io/github/aicybridge/hook/NativeLogBridge132.java "$RUNNER_TEMP/NativeLogBridge132.java"
+          python3 tools/generate_mode_bridge.py --output "$RUNNER_TEMP/NativeModeBridge.java"
+          cmp app/src/main/java/io/github/aicybridge/hook/NativeModeBridge.java "$RUNNER_TEMP/NativeModeBridge.java"
       - name: Verify module packaging
         run: python3 tools/verify_module_apk.py app/build/outputs/apk/debug/app-debug.apk --application-id io.github.aicybridge
       - uses: actions/upload-artifact@v4
@@ -42,6 +47,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: aicy-openai-bridge-lsposed-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build and test parallel preview identity
+        run: ./gradlew --no-daemon -PmoduleApplicationId=io.github.mqmqgo.aicybridge.preview :app:testDebugUnitTest :app:assembleDebug
+      - name: Verify preview packaging
+        run: python3 tools/verify_module_apk.py app/build/outputs/apk/debug/app-debug.apk --application-id io.github.mqmqgo.aicybridge.preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aicy-openai-bridge-preview-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

@@ -73,12 +73,18 @@ def main():
     parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME'))
     parser.add_argument('--build-tools', default='37.0.0')
     parser.add_argument('--output', default='app/src/main/java/io/github/aicybridge/hook/NativeLogBridge.java')
+    parser.add_argument('--target', choices=['13.1.1', '13.2.0'], default='13.1.1')
     args = parser.parse_args()
     sdk = Path(args.sdk)
     with tempfile.TemporaryDirectory(prefix='aicy-log-bridge-') as directory:
         root = Path(directory)
         source = root / 'HttpLogInterceptor.class'
-        source.write_bytes(class_file())
+        modern = args.target == '13.2.0'
+        simple = 'HttpLogInterceptor132' if modern else 'HttpLogInterceptor'
+        source.write_bytes(class_file(name='io/github/aicybridge/nativebridge/' + simple,
+                                      interface_type='ei/M' if modern else 'bi/N',
+                                      chain_type='ei/L' if modern else 'bi/M',
+                                      response_type='ei/g0' if modern else 'bi/h0'))
         destination = root / 'dex'; destination.mkdir()
         d8 = sdk / 'build-tools' / args.build_tools / ('d8.bat' if os.name == 'nt' else 'd8')
         subprocess.run([str(d8), '--min-api', '26', '--lib', str(sdk / 'platforms/android-37.0/android.jar'),
@@ -87,7 +93,7 @@ def main():
     # Inspection is structural and does not load any vendor code.
     from inspect_dex import Dex
     classes = list(Dex(dex).classes(['L']))
-    assert len(classes) == 1 and classes[0]['class'] == 'Lio/github/aicybridge/nativebridge/HttpLogInterceptor;'
+    assert len(classes) == 1 and classes[0]['class'] == 'Lio/github/aicybridge/nativebridge/' + simple + ';'
     encoded = base64.b64encode(dex).decode('ascii')
     output = '''package io.github.aicybridge.hook;
 
@@ -114,6 +120,8 @@ final class NativeLogBridge {
     }
 }
 ''' % encoded
+    if modern:
+        output = output.replace('NativeLogBridge', 'NativeLogBridge132').replace('nativebridge.HttpLogInterceptor', 'nativebridge.HttpLogInterceptor132')
     Path(args.output).write_text(output)
     print('Generated native logger bridge:', len(dex), 'bytes; one module-owned class')
 

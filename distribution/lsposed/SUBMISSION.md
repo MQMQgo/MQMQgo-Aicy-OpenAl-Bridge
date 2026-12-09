@@ -1,3 +1,5 @@
+> 此文件保留 v0.4.2 / Aicy 13.1.1 的官方分发申请资料，尚未完成收录。当前 v0.5.0 是独立签名、独立包名的 Aicy 13.2.0 预览版，安装与数据迁移请看 [当前说明](https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/blob/main/README.md)，不要将旧申请包当作本次预览更新。
+
 **Module name:** Aicy OpenAl Bridge
 
 **Application ID:** `io.github.mqmqgo.aicybridge`

@@ -1,3 +1,5 @@
+> 当前 v0.5.0 / Aicy 13.2.0 的映射见 [原生模式适配](native-modes.md)，使用 `tools/verify_mode_target.py` 核对。以下为 v0.4.x / Aicy 13.1.1 的历史全局接管说明，当前模块入口不调用该路径。
+
 # Hook 映射与请求路径
 
 以下名称为提供的 Aicy 13.1.1 APK 的真实 DEX 名称，已由 `tools/verify_target_apk.py` 核对，不能用于推断其他版本。

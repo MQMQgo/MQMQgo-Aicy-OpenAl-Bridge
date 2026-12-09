@@ -101,16 +101,16 @@ internal fun BridgeHomeScreen(viewModel: SettingsViewModel, onOpenAicy: () -> Un
         Card(insideMargin = PaddingValues(20.dp), modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("第三方模型", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text("自定义 API 模式", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
-                    Text(if (state.enabled) "接管已开启" else "使用你自己的 API 渠道", fontSize = 13.sp, color = colors.onSurfaceVariantSummary)
+                    Text(if (state.enabled) "已启用，可在 Aicy 中选择" else "配置你自己的 API 渠道", fontSize = 13.sp, color = colors.onSurfaceVariantSummary)
                 }
                 Switch(checked = state.enabled, onCheckedChange = viewModel::toggle,
                     enabled = state.configured && state.keyReadable && !state.busy,
                     modifier = Modifier.testTag("bridge_enabled"))
             }
             Spacer(Modifier.height(14.dp))
-            Text(if (state.configured) "关闭接管也会保留已保存的渠道。" else "保存渠道后即可开启，配置只保存在此设备。",
+            Text(if (state.configured) "关闭后保留渠道；Aicy 原有模式继续使用原接口。" else "保存后，在 Aicy 的选择模式中切换到自定义 API。",
                 fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
         }
         if (state.loading) {
@@ -218,11 +218,11 @@ internal fun BridgeHomeScreen(viewModel: SettingsViewModel, onOpenAicy: () -> Un
                     Text(state.testResult, fontSize = 13.sp, color = if (state.testError) colors.error else savedColor)
                 }
             }
-            SectionHeading("运行状态", "Aicy 13.1.1")
+            SectionHeading("运行状态", "Aicy 13.2.0")
             Card(insideMargin = PaddingValues(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(
-                        if (state.status == "bridge_enabled") Color(0xFF32A873) else colors.outline))
+                        if (state.status == "custom_mode_available" || state.status == "custom_mode_selected") Color(0xFF32A873) else colors.outline))
                     Spacer(Modifier.width(9.dp))
                     Text(StatusText.describe(state.status), fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
@@ -231,12 +231,12 @@ internal fun BridgeHomeScreen(viewModel: SettingsViewModel, onOpenAicy: () -> Un
                 if (state.statusTime > 0) Text("上次报告 · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(state.statusTime)),
                     fontSize = 11.sp, color = colors.onSurfaceVariantSummary)
                 Spacer(Modifier.height(10.dp))
-                Text("保存或切换后，请强行停止并重新打开 Aicy。首次启用模块时，请按框架提示重启。",
+                Text("修改渠道或开关后，请强行停止并重开 Aicy，再从模式菜单选择自定义 API。首次启用模块时按框架提示重启。",
                     fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
                 Spacer(Modifier.height(12.dp))
                 TextButton("打开 Aicy", onClick = onOpenAicy, modifier = Modifier.fillMaxWidth())
             }
-            Text("密钥在本机加密存储。对话会发送至你设置的服务商。", fontSize = 11.sp,
+            Text("密钥在本机加密存储。自定义模式的对话会发送至你设置的服务商。", fontSize = 11.sp,
                 color = colors.onSurfaceVariantSummary, modifier = Modifier.padding(horizontal = 8.dp))
             Text("Aicy OpenAI Bridge  ${BuildConfig.VERSION_NAME}  ·  Miuix", fontSize = 11.sp,
                 color = colors.onSurfaceVariantSummary, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))

@@ -17,11 +17,12 @@ final class NativeCallLogging implements InvocationHandler {
     }
 
     static void attach(ClassLoader loader, Object builder, HttpCallObserver observer) throws ReflectiveOperationException {
-        Class<?> interceptor = Class.forName("bi.N", false, loader);
-        Class<?> chain = Class.forName("bi.M", false, loader);
-        Class<?> request = Class.forName("bi.Y", false, loader);
-        Class<?> response = Class.forName("bi.h0", false, loader);
-        Class<?> call = Class.forName("bi.m", false, loader);
+        boolean modern = "ei.T".equals(builder.getClass().getName());
+        Class<?> interceptor = Class.forName(modern ? "ei.M" : "bi.N", false, loader);
+        Class<?> chain = Class.forName(modern ? "ei.L" : "bi.M", false, loader);
+        Class<?> request = Class.forName(modern ? "ei.X" : "bi.Y", false, loader);
+        Class<?> response = Class.forName(modern ? "ei.g0" : "bi.h0", false, loader);
+        Class<?> call = Class.forName(modern ? "ei.m" : "bi.m", false, loader);
         Method intercept = interceptor.getDeclaredMethod("intercept", chain);
         Method proceed = chain.getDeclaredMethod("proceed", request);
         Field code = response.getDeclaredField("d"); code.setAccessible(true);
@@ -32,7 +33,8 @@ final class NativeCallLogging implements InvocationHandler {
         Method outgoing = chain.getDeclaredMethod("request"), currentCall = chain.getDeclaredMethod("call"), cancelled = call.getDeclaredMethod("isCanceled");
         for (Method method : new Method[]{outgoing, proceed, currentCall, cancelled}) method.setAccessible(true);
         InvocationHandler handler = new NativeCallLogging(outgoing, proceed, currentCall, cancelled, code, observer);
-        Object proxy = NativeLogBridge.type(loader).getConstructor(InvocationHandler.class).newInstance(handler);
+        Class<?> concrete = modern ? NativeLogBridge132.type(loader) : NativeLogBridge.type(loader);
+        Object proxy = concrete.getConstructor(InvocationHandler.class).newInstance(handler);
         if (!interceptor.isInstance(proxy)) throw new IllegalStateException("Native log bridge type mismatch");
         Method add = builder.getClass().getDeclaredMethod("a", interceptor); add.setAccessible(true);
         add.invoke(builder, proxy);

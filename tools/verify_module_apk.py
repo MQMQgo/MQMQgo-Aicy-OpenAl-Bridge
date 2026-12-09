@@ -14,20 +14,25 @@ import zlib
 from inspect_dex import Dex
 
 
-def verify_logging_bridge(data):
+def verify_bridge_integrity(data):
     assert struct.unpack_from('<I', data, 8)[0] == zlib.adler32(data[12:]) & 0xffffffff
     assert data[12:32] == hashlib.sha1(data[32:]).digest()
-    dex = Dex(data)
-    own = 'Lio/github/aicybridge/nativebridge/HttpLogInterceptor;'
+    return Dex(data)
+
+
+def verify_logging_bridge(data, modern=False):
+    dex = verify_bridge_integrity(data)
+    own = 'Lio/github/aicybridge/nativebridge/HttpLogInterceptor' + ('132' if modern else '') + ';'
     classes = list(dex.classes(['L']))
     assert len(classes) == 1 and classes[0]['class'] == own, 'Embedded bridge must contain only our concrete interceptor'
     assert {(x['name'], x['descriptor']) for x in classes[0]['methods']} == {
-        ('<init>', '(Ljava/lang/reflect/InvocationHandler;)V'), ('intercept', '(Lbi/M;)Lbi/h0;')}
+        ('<init>', '(Ljava/lang/reflect/InvocationHandler;)V'),
+        ('intercept', '(Lei/L;)Lei/g0;' if modern else '(Lbi/M;)Lbi/h0;')}
     assert {x[0] for x in dex.methods} <= {own, 'Ljava/lang/Object;', 'Ljava/lang/reflect/InvocationHandler;'}
     offset = dex.u32(100)
     interfaces = dex.u32(offset + 12)
     assert dex.u32(interfaces) == 1
-    assert dex.types[struct.unpack_from('<H', data, interfaces + 4)[0]] == 'Lbi/N;'
+    assert dex.types[struct.unpack_from('<H', data, interfaces + 4)[0]] == ('Lei/M;' if modern else 'Lbi/N;')
     position = dex.u32(offset + 24)
     counts = []
     for _ in range(4):
@@ -42,6 +47,28 @@ def verify_logging_bridge(data):
             _, position = dex.uleb(position)
             code, position = dex.uleb(position)
             assert struct.unpack_from('<H', data, code + 6)[0] == 0, 'Bridge must not wrap native exceptions'
+
+
+def verify_mode_bridge(data):
+    dex = verify_bridge_integrity(data)
+    base = 'Lio/github/aicybridge/nativebridge/ModeFunction'
+    expected = {base + str(arity) + ';' for arity in (1, 3)}
+    classes = list(dex.classes(['L']))
+    assert {item['class'] for item in classes} == expected, 'Only our two Kotlin callback adapters may be embedded'
+    parents = {1: 'Lkotlin/jvm/internal/FunctionReferenceImpl;',
+               3: 'Lkotlin/coroutines/jvm/internal/SuspendLambda;'}
+    for index, item in enumerate(classes):
+        arity = 1 if item['class'] == base + '1;' else 3
+        methods = {('<init>', '(Ljava/lang/reflect/InvocationHandler;)V'),
+                   ('invoke', '(' + 'Ljava/lang/Object;' * arity + ')Ljava/lang/Object;')}
+        if arity == 3: methods.add(('invokeSuspend', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+        assert {(m['name'], m['descriptor']) for m in item['methods']} == methods
+        entry = dex.u32(100) + index * 32
+        assert dex.types[dex.u32(entry + 8)] == parents[arity]
+        interfaces = dex.u32(entry + 12)
+        assert dex.u32(interfaces) == 1
+        assert dex.types[struct.unpack_from('<H', data, interfaces + 4)[0]] == 'Lkotlin/jvm/functions/Function' + str(arity) + ';'
+    assert {m[0] for m in dex.methods} <= expected | set(parents.values()) | {'Ljava/lang/reflect/InvocationHandler;'}
 
 
 def main():
@@ -93,16 +120,31 @@ def main():
         assert "Lio/github/aicybridge/hook/AicyHooks;" in classes
         assert not any(c.startswith("Lio/github/libxposed/") for c in classes), "Framework API must be compileOnly"
         assert not any(c.startswith("Lcom/flyme/") for c in classes), "Vendor implementations must not be bundled"
-        assert not any(c.startswith("Lbi/") for c in classes), "Native OkHttp contracts must come from the target"
+        assert not any(c.startswith(("Lbi/", "Lei/")) for c in classes), "Native OkHttp contracts must come from the target"
         if 'Lio/github/aicybridge/hook/NativeRequestLogging;' in classes:
             assert 'Lio/github/aicybridge/hook/NativeLogBridge;' not in classes, 'Direct request logging must not load the old dynamic bridge'
             assert not embedded, 'The current request logger does not inject DEX'
         if 'Lio/github/aicybridge/hook/NativeLogBridge;' in classes:
-            assert len(embedded) == 1, 'Exactly one logging bridge is expected'
-            verify_logging_bridge(base64.b64decode(next(iter(embedded)), validate=True))
+            expected = {'Lio/github/aicybridge/nativebridge/HttpLogInterceptor;'}
+            if 'Lio/github/aicybridge/hook/NativeLogBridge132;' in classes:
+                expected.add('Lio/github/aicybridge/nativebridge/HttpLogInterceptor132;')
+            if 'Lio/github/aicybridge/hook/NativeModeBridge;' in classes:
+                expected.add('Lio/github/aicybridge/nativebridge/ModeFunction1;')
+            actual = set()
+            for encoded in embedded:
+                data = base64.b64decode(encoded, validate=True)
+                names = {c['class'] for c in Dex(data).classes(['L'])}
+                if 'Lio/github/aicybridge/nativebridge/ModeFunction1;' in names:
+                    verify_mode_bridge(data)
+                    actual.add('Lio/github/aicybridge/nativebridge/ModeFunction1;')
+                else:
+                    modern = 'Lio/github/aicybridge/nativebridge/HttpLogInterceptor132;' in names
+                    verify_logging_bridge(data, modern)
+                    actual.update(names)
+            assert actual == expected and len(embedded) == len(expected), 'Missing, duplicate or unexpected embedded callback bridge'
     print("Verified API102 metadata, scope, entry classes and compileOnly packaging")
     print("APK classes:", len(classes))
-    if embedded: print('Verified embedded logging bridge: one module-owned class, native exception forwarding')
+    if embedded: print('Verified module-owned callback bridges:', len(embedded), 'DEX blobs; no vendor or Kotlin implementations bundled')
 
 
 if __name__ == "__main__":

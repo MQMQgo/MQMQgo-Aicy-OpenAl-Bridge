@@ -9,11 +9,16 @@ public final class StatusText {
                 || "unsupported_version".equals(code) || "hook_error".equals(code)
                 || "bridge_enabled".equals(code) || "bridge_disabled".equals(code)
                 || "request_started".equals(code) || "request_completed".equals(code)
-                || "request_failed".equals(code) || "cancelled".equals(code);
+                || "request_failed".equals(code) || "cancelled".equals(code)
+                || "custom_mode_available".equals(code) || "custom_mode_selected".equals(code)
+                || "native_mode_selected".equals(code);
     }
 
     public static String describe(String code) {
         if ("hook_ready".equals(code)) return "已找到适配入口";
+        if ("custom_mode_available".equals(code)) return "已添加自定义 API 模式；在 Aicy 中选择后生效";
+        if ("custom_mode_selected".equals(code)) return "当前使用自定义 API 模式";
+        if ("native_mode_selected".equals(code)) return "当前使用 Aicy 原有模式和接口";
         if ("unsupported_version".equals(code)) return "当前 Aicy 版本不在适配范围，未接管请求";
         if ("hook_error".equals(code)) return "加载适配入口失败";
         if ("bridge_enabled".equals(code)) return "第三方模型接管已启用";
