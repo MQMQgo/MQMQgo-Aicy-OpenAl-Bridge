@@ -150,7 +150,12 @@
   "apk_vcs_revision_verified": true,
   "github_release": {
     "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.1",
-    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.1/aicy-openai-bridge-v0.5.1-api102.apk"
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.1/aicy-openai-bridge-v0.5.1-api102.apk",
+    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48270808416",
+    "asset_state": "uploaded",
+    "asset_bytes": 7505456,
+    "asset_sha256": "1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9",
+    "download_verified": true
   },
   "same_signature_update_from_v050_original": true
 }
