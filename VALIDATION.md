@@ -1,3 +1,17 @@
+# v0.5.3 预览验证记录
+
+日期 2026-12-09。Aicy 已能在自定义模式把请求发往所配置的接口，用户反馈发送后出现 `Required value was null.`，随后流式请求超时。
+
+- 核对 Aicy 的 `WorkModeChannel.supportsStopAfterSend`、发送协程和本地后端。启用该能力时，发送返回后 ViewModel 要求 `onTurnAccepted` 回填的回执，而本地会话后端没有调用该回调。自定义渠道按本地后端能力关闭这个标志。
+- 核对流式客户端工厂的原生超时配置。旧回调忽略传入的配置，OkHttp 使用默认 10 秒的读写超时。现在连接与写入沿用 Aicy 的设置，有限的流式读取超时至少为 120 秒。设置页连接测试发送一条短请求并检查流式文字结果。
+- 86 项 Gradle 测试通过，覆盖 SSE 请求、超时参数传递及无限超时。两项生成桥接类的 JVM 测试和逐字节重建检查通过。lint 0 错误、2 警告。静态核对原 Aicy APK 的 57 个相关类。
+- 验证包名 `io.github.aicybridge`、版本 0.5.3（13）、API102 元数据、Provider 地址、v2/v3 签名、16 KiB 对齐及 v0.5.2 的同一签名。
+- APK 文件 `aicy-openai-bridge-v0.5.3-api102.apk`，SHA-256 `4564eddbd5ccc68b51b659b3cd5ae67ae02310994a6bed0e51d1d78235ca27eb`。APK 内源码版本 `33855a893510f261f586f284e5ee92b4fdc44beb`。
+
+实际流式对话、取消生成和模式切换仍待 Flyme 真机复测。[安装包校验记录](dist/artifact-verification.json)
+
+---
+
 # v0.5.2 预览验证记录
 
 日期 2026-12-09。v0.5.1 能选中“自定义 API”，发送时却出现 `未知的 AgentChannel: aicy_openai_bridge`。
