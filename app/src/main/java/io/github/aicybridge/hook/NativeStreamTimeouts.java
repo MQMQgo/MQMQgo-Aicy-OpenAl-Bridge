@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import java.util.concurrent.TimeUnit;
 import io.github.aicybridge.core.OpenAiClient;
 
-/** Applies Aicy 13.2.0's streaming timeout profile to its own OkHttp builder. */
+/** Applies Aicy's streaming timeout profile to the isolated OkHttp builder. */
 final class NativeStreamTimeouts {
     private final Field connect, read, write;
     private final Method setConnect, setRead, setWrite;

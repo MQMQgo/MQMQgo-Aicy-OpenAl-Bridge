@@ -1,10 +1,10 @@
 # Aicy OpenAl Bridge
 
-为 **Aicy 助手 13.2.0** 的官方“选择模式”菜单新增 **自定义 API**，使用自己的 OpenAI 兼容 Chat Completions 服务。保留默认、WorkBuddy、千问办公、百度搭子等原有选项；原有选项继续使用各自的接口。采用现代 **libxposed API 102**。
+为 **Aicy 助手 13.2.0 和 13.2.1** 的官方“选择模式”菜单新增 **自定义 API**，使用自己的 OpenAI 兼容 Chat Completions 服务。默认、WorkBuddy、千问办公和百度搭子等模式继续使用各自的接口。采用现代 **libxposed API 102**。
 
-> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.3 修正自定义模式发送时的空值异常与流式超时配置，仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
+> **本项目是 AI 辅助氛围编程（Vibe Coding）的产物。** 代码、界面、测试和文档主要由 AI 根据维护者需求辅助生成、修改。v0.5.4 新增 13.2.1 适配，实际对话仍待 Flyme 真机复测。详见 [VALIDATION.md](VALIDATION.md)。
 
-## v0.5.3 预览版
+## v0.5.4 预览版
 
 本版从全局替换改为独立模式。保存渠道只让“自定义 API”可用，**不会自动切换 Aicy 的当前模式**。选择原有模式后继续使用原服务；已有会话按自己的会话配置路由，不会随菜单切换被重定向。
 
@@ -14,7 +14,7 @@
 
 ## 安装与使用
 
-1. 安装 v0.5.3 APK，打开“Aicy OpenAI Bridge”。
+1. 安装 v0.5.4 APK，打开“Aicy OpenAI Bridge”。
 2. 在支持 **API 102** 的 LSPosed 或兼容框架中启用模块，作用域选择 `com.meizu.voiceassistant`。首次启用按框架提示重启。
 3. 在模块填写 HTTPS API 前缀、API Key、模型 ID，点击“保存并启用”。例如 `https://api.openai.com/v1`，也支持完整的 `/chat/completions` 地址。模型可手填或点“获取模型”读取 `/models`。
 4. 强行停止并重新打开 Aicy。在侧栏顶部模式菜单中选择新增的 **自定义 API**；选回任何原有选项即可继续使用该选项的原接口。
@@ -43,13 +43,14 @@ Provider 校验调用 UID、包名及 Aicy 发布签名；迁移还校验旧模�
 | 项目 | 当前值 |
 | --- | --- |
 | Aicy 包名 | `com.meizu.voiceassistant` |
-| Aicy 版本 | `13.2.0` / `13002000` |
-| 原 APK SHA-256 | `07717cd71e6a2ff9cdba8be4557efb00851094f33b9a0d4bac824addd335c750` |
+| Aicy 版本 | `13.2.0`（`13002000`）和 `13.2.1`（`13002001`） |
+| 13.2.0 APK SHA-256 | `07717cd71e6a2ff9cdba8be4557efb00851094f33b9a0d4bac824addd335c750` |
+| 13.2.1 APK SHA-256 | `87160346af6add4f310ec759126d6b19c04a947a3acf2188f0ec23223d100dd7` |
 | Aicy 证书 SHA-256 | `94153299d67ab1b37a39ed5fe17e893df87084fb129077be51863bcbd9132336` |
 | 框架 API | 最低 102，目标 102 |
 | Android 最低版本 | API 26 |
 
-入口限制为上述 Aicy 版本；其他版本不安装适配 Hook。静态 ABI 核对、协议/存储/界面测试、APK 构建和签名检查不能替代真实手机上的菜单、会话恢复、框架加载与网络验证。本版不宣称已经确认修复此前所有闪退。
+模块按上表的版本名和版本码选择适配。已完成两版的静态 ABI 核对、协议与界面测试、APK 构建和签名检查。菜单、会话恢复及实际发送仍待手机复测。
 
 ## 构建
 
@@ -63,6 +64,6 @@ python3 tools/test_mode_bridge_generator.py
 python3 tools/verify_module_apk.py app/build/outputs/apk/debug/app-debug.apk --application-id io.github.aicybridge
 ```
 
-Windows 使用 `gradlew.bat`。`assembleDebug` 使用开发签名；`assembleRelease` 输出未签名 APK，需用自己的长期私钥签名。CI 不含发布私钥。保留原始 APK 的开发者可运行 `python3 tools/verify_mode_target.py 'AI 助手_13.2.0.apk'` 核对当前反射映射。
+Windows 使用 `gradlew.bat`。`assembleDebug` 使用开发签名；`assembleRelease` 输出未签名 APK，需用自己的长期私钥签名。保留原始 APK 的开发者可运行 `python3 tools/verify_mode_target.py 'AI 助手_13.2.1.apk'` 核对当前反射映射。相同命令也支持已核对的 13.2.0 APK。
 
 源码不包含原始 Aicy APK、厂商反编译实现、真实 API Key 或发布私钥。动态桥接 DEX 仅包含模块自有的日志拦截器与 Kotlin 回调适配类；框架 API 通过 `compileOnly` 使用。[Hook 映射](docs/hooks.md) 同时保留历史适配说明。

@@ -218,7 +218,7 @@ internal fun BridgeHomeScreen(viewModel: SettingsViewModel, onOpenAicy: () -> Un
                     Text(state.testResult, fontSize = 13.sp, color = if (state.testError) colors.error else savedColor)
                 }
             }
-            SectionHeading("运行状态", "Aicy 13.2.0")
+            SectionHeading("运行状态", "Aicy 13.2.0 / 13.2.1")
             Card(insideMargin = PaddingValues(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(

@@ -13,11 +13,11 @@ public final class NativeHttpClients {
 
     /** Resolve the complete version-specific ABI without allocating an HTTP engine. */
     public static void verify(ClassLoader loader) throws ReflectiveOperationException {
-        new Layout(loader);
+        new Layout(loader, null);
     }
 
-    static void verifyStreaming(ClassLoader loader) throws ReflectiveOperationException {
-        streamTimeouts(loader, new Layout(loader));
+    static void verifyStreaming(ClassLoader loader, AicyRelease release) throws ReflectiveOperationException {
+        streamTimeouts(loader, new Layout(loader, release));
     }
 
     /** Best-effort cleanup when a constructor fails; never mask the original failure. */
@@ -41,11 +41,15 @@ public final class NativeHttpClients {
     }
 
     public static Object create(ClassLoader loader, HttpCallObserver observer) throws Throwable {
-        return create(loader, new Layout(loader), observer, null);
+        return create(loader, null, observer);
     }
 
-    static Object createStreaming(ClassLoader loader, Object profile, HttpCallObserver observer) throws Throwable {
-        Layout abi = new Layout(loader);
+    static Object create(ClassLoader loader, AicyRelease release, HttpCallObserver observer) throws Throwable {
+        return create(loader, new Layout(loader, release), observer, null);
+    }
+
+    static Object createStreaming(ClassLoader loader, AicyRelease release, Object profile, HttpCallObserver observer) throws Throwable {
+        Layout abi = new Layout(loader, release);
         NativeStreamTimeouts timeouts = streamTimeouts(loader, abi);
         return create(loader, abi, observer, builder -> timeouts.apply(profile, builder));
     }
@@ -94,17 +98,16 @@ public final class NativeHttpClients {
         final Field okHttpRedirects, okHttpSslRedirects, factoryInstance;
         final Method create;
 
-        Layout(ClassLoader loader) throws ReflectiveOperationException {
+        Layout(ClassLoader loader, AicyRelease release) throws ReflectiveOperationException {
             if (loader == null) throw new IllegalArgumentException("Target class loader is missing");
             function = Class.forName("kotlin.jvm.functions.Function1", false, loader);
-            boolean modern;
-            try { Class.forName("bi.U", false, loader); modern = false; }
-            catch (ClassNotFoundException absent) { modern = true; }
-            config = Class.forName(modern ? "io.ktor.client.d" : "io.ktor.client.c", false, loader);
+            boolean modern = release != null || !legacyBuilderPresent(loader);
+            String configName = release != null ? release.ktorConfig : (modern ? "io.ktor.client.d" : "io.ktor.client.c");
+            config = Class.forName(configName, false, loader);
             engineConfig = Class.forName("io.ktor.client.engine.okhttp.c", false, loader);
             builder = Class.forName(modern ? "ei.T" : "bi.U", false, loader);
             Class<?> engineFactory = Class.forName("io.ktor.client.engine.okhttp.a", false, loader);
-            Class<?> factories = Class.forName("io.ktor.client.f", false, loader);
+            Class<?> factories = Class.forName(release != null ? release.ktorFactory : "io.ktor.client.f", false, loader);
             Class<?> client = Class.forName("io.ktor.client.b", false, loader);
             Class.forName("kotlin.Unit", false, loader).getField("INSTANCE");
             followRedirects = field(config, "e", boolean.class);
@@ -121,6 +124,11 @@ public final class NativeHttpClients {
             client.getMethod("close");
             create.setAccessible(true);
         }
+    }
+
+    private static boolean legacyBuilderPresent(ClassLoader loader) {
+        try { Class.forName("bi.U", false, loader); return true; }
+        catch (ClassNotFoundException absent) { return false; }
     }
 
     private static Field field(Class<?> owner, String name, Class<?> expected) throws ReflectiveOperationException {

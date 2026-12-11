@@ -1,10 +1,10 @@
-> The custom mode on Aicy 13.2.0 uses its own native router. The Ktor factory takes one `Function1`, the client config is `io.ktor.client.d`, the builder is `ei.T`, and the interceptor contract is `ei.M.intercept(ei.L):ei.g0`. The mapping below the streaming section describes the historical 13.1.1 adapter.
+> The custom mode on Aicy 13.2.0 and 13.2.1 uses its own native router. The single-callback Ktor factory and config are `io.ktor.client.f.a` and `io.ktor.client.d` on 13.2.0, and `io.ktor.client.e.a` and `io.ktor.client.c` on 13.2.1. Both use builder `ei.T` and interceptor `ei.M.intercept(ei.L):ei.g0`. The mapping below the streaming section describes the historical 13.1.1 adapter.
 
 # Native HTTP isolation
 
 The hook creates a separate Ktor client with the target APK's own transport classes. It does not reuse the app's authenticated HTTP factory, shared engine, request plugin configuration, or cookie storage. TLS verification remains at the transport defaults. Both Ktor and OkHttp redirects are disabled, so the configured API credential is not forwarded through a redirected request.
 
-## Streaming timeouts on Aicy 13.2.0
+## Streaming timeouts on Aicy 13.2.0 and 13.2.1
 
 The native stream holder passes a `core.network.l` timeout profile to its client factory. Fields `a`, `b`, and `c` are the connect, read, and write timeouts in milliseconds. v0.5.3 passes those values to `ei.T.b`, `ei.T.d`, and `ei.T.e` on the separate streaming client. A finite read timeout is at least 120 seconds. The socket can keep receiving data beyond that interval as long as it remains active. This fixes the earlier fallthrough to the builder's 10-second default. The native stream holder still manages cancellation, references, and close.
 

@@ -14,26 +14,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Reflection contracts verified against Aicy 13.2.0; contains no vendor code. */
+/** Resolves the native members for a supported Aicy release. */
 final class NativeModeApi {
     static final String PROVIDER = ModeIsolation.PROVIDER;
     static final String CHANNEL = "openai";
     static final String NAME = "自定义 API";
     private static final String BACKEND = "com.flyme.agentos.backend.";
     final ClassLoader loader;
+    final AicyRelease release;
     final NativeModeBridge bridge;
     final Object unit, channel, pair;
     private final Map<String, Class<?>> types = new HashMap<>();
 
-    NativeModeApi(ClassLoader loader) throws Throwable {
+    NativeModeApi(ClassLoader loader, AicyRelease release) throws Throwable {
         this.loader = loader;
+        this.release = release;
         bridge = new NativeModeBridge(loader);
         unit = type("kotlin.Unit").getField("INSTANCE").get(null);
         channel = make(BACKEND + "w", PROVIDER, CHANNEL, "device");
         pair = make("kotlin.Pair", PROVIDER, CHANNEL);
         // Verify linking before either registry or UI is changed.
         type("com.flyme.agentos.app.phone.workmode.di.f");
-        type("com.flyme.agentos.app.common.workmode.Q");
+        type(release.providerBinding);
         type("kotlinx.coroutines.flow.K0").getConstructor(type("kotlinx.coroutines.flow.I0"));
         type("kotlinx.coroutines.flow.X0").getMethod("setValue", Object.class);
         type(BACKEND + "I");
@@ -130,7 +132,7 @@ final class NativeModeApi {
     }
 
     Throwable error(String message) {
-        try { return (Throwable) make(BACKEND + "BackendException", make(BACKEND + "z", value("FailureKind", "UNAVAILABLE"), message), null); }
+        try { return (Throwable) make(BACKEND + "BackendException", make(release.backendFailure, value("FailureKind", "UNAVAILABLE"), message), null); }
         catch (Throwable unavailable) { return new IllegalStateException(message); }
     }
 

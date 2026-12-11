@@ -40,8 +40,8 @@ final class NativeAgentRouting {
     }
 
     void install() throws Throwable {
-        NativeHttpClients.verifyStreaming(api.loader);
-        Class<?> sessionConfig = api.type("com.flyme.agentos.session.G");
+        NativeHttpClients.verifyStreaming(api.loader, api.release);
+        Class<?> sessionConfig = api.type(api.release.sessionConfig);
         Class<?> client = api.type(ROUTING + "k");
         Class<?> binding = api.type(ROUTING + "l");
         Class<?> config = api.type("com.flyme.agentos.llm.impl.openai.k");
@@ -154,9 +154,9 @@ final class NativeAgentRouting {
                 copied.add(own); ownedProfiles.add(own);
             }
             Object config = api.make("F6.Q", copied, new ArrayList<>(bindings.values()));
-            Object http = NativeHttpClients.create(api.loader, logs);
+            Object http = NativeHttpClients.create(api.loader, api.release, logs);
             try {
-                Object streaming = api.bridge.callback(1, (p, m, args) -> NativeHttpClients.createStreaming(api.loader, args[0], logs));
+                Object streaming = api.bridge.callback(1, (p, m, args) -> NativeHttpClients.createStreaming(api.loader, api.release, args[0], logs));
                 router = api.make(ROUTING + "m", config, http, streaming, null, NativeModeApi.get(oldRouter, "j"));
                 ownedRouters.add(router); routers.put(oldRouter, router);
             } catch (Throwable failure) { NativeHttpClients.close(http); throw failure; }

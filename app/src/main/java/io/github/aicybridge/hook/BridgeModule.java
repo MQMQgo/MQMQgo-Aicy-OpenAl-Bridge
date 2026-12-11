@@ -14,11 +14,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import io.github.libxposed.api.XposedModule;
 import io.github.aicybridge.BuildConfig;
 
-/** Modern libxposed API 102 entry, restricted to the verified Aicy release. */
+/** Modern libxposed API 102 entry for supported Aicy releases. */
 public final class BridgeModule extends XposedModule {
     public static final String TARGET_PACKAGE = "com.meizu.voiceassistant";
-    public static final long TARGET_VERSION_CODE = 13002000L;
-    public static final String TARGET_VERSION_NAME = "13.2.0";
     private static final Uri PROVIDER_URI = Uri.parse("content://" + BuildConfig.APPLICATION_ID + ".settings");
     private static final String TAG = "AicyBridge";
 
@@ -48,7 +46,7 @@ public final class BridgeModule extends XposedModule {
                 Context context = (Context) chain.getArg(0);
                 if (context != null && TARGET_PACKAGE.equals(context.getPackageName())
                         && adapterInstalled.compareAndSet(false, true)) {
-                    installForVerifiedRelease(context, loader);
+                    installForSupportedRelease(context, loader);
                 }
                 return result;
             });
@@ -58,12 +56,13 @@ public final class BridgeModule extends XposedModule {
         }
     }
 
-    private void installForVerifiedRelease(Context context, ClassLoader loader) {
+    private void installForSupportedRelease(Context context, ClassLoader loader) {
         try {
             PackageInfo target = context.getPackageManager().getPackageInfo(TARGET_PACKAGE, 0);
             long code = Build.VERSION.SDK_INT >= 28 ? target.getLongVersionCode() : target.versionCode;
-            if (code == TARGET_VERSION_CODE && TARGET_VERSION_NAME.equals(target.versionName)) {
-                NativeModeHooks.install(this, context, loader);
+            AicyRelease release = AicyRelease.forVersion(code, target.versionName);
+            if (release != null) {
+                NativeModeHooks.install(this, context, loader, release);
                 return;
             }
             reportStatus(context, "unsupported_version");

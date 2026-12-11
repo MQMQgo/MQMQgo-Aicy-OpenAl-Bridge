@@ -1,16 +1,17 @@
-# Aicy 13.2.0 原生模式适配
+# Aicy 13.2.0 与 13.2.1 原生模式适配
 
-v0.5.0 将自定义 API 注册为官方模式中心的独立 provider / channel，不再调用历史全局接管入口。原有条目保持原对象、原顺序与原接口，当前选项不会因安装、保存渠道或模式列表构建而改变。
+自定义 API 注册为官方模式中心的独立 provider / channel。原有条目保持原对象、原顺序与原接口。`AicyRelease` 按版本名和版本码选择两版的注册、会话、历史和 HTTP 成员。
 
 ## 选择与会话归属
 
 - 模式 provider ID：`io.github.mqmqgo.aicybridge.custom_api`，channel ID：`openai`，显示名“自定义 API”。
-- 在 `common.workmode.S` 构造完成后复制 provider Map 并追加自己的绑定，在 `phone.workmode.h` 构造完成后复制列表并追加自己的条目。
+- 在模式注册表构造完成后复制 provider Map 并追加自己的绑定。注册表在 13.2.0 中是 `common.workmode.S`，在 13.2.1 中是 `common.workmode.T`。随后在 `phone.workmode.h` 构造完成时复制列表并追加条目。
 - v0.5.1 在 Aicy 的模式初始化回调中为模块的 provider ID 返回本地就绪结果。Aicy 本来会在选择和绑定时按 ID 查找官方账号恢复组件，找不到新增 provider 的组件时会在连接后端前报错。随后仍由原生流程检查模块渠道状态、绑定后端并保存选择。其他 provider 调用原来的账号恢复逻辑。
 - 未配置或关闭渠道时，选择新增条目仅打开模块设置，不持久化新选择；原有选项的选择流程原样继续。
 - 自定义后端复用原生 `backend.L0`，复制 MAIN / FLOATING 会话配置，使用独立文件子目录及自己的 descriptor。
 - v0.5.3 将自定义渠道的 `supportsStopAfterSend` 设为 `false`。`LocalConversationBackend.send` 会启动本地会话生成，但不调用 `onTurnAccepted`。此前标为支持时，`ChatViewModel.sendBackendMessage` 会在发送返回后要求该回调，抛出 `Required value was null.`。
-- v0.5.2 保留本地后端原有的 `session.G.channel`，供 Aicy 的 `AgentChannel` 校验及上下文组装使用。会话归属由 metadata 的 `aicy_bridge_mode` 标记。该标记会随会话保存，供模型路由与历史过滤使用。
+- 13.2.1 的 `WorkModeChannel` 构造器去掉了停止能力参数。v0.5.4 在模式中心判定停止能力时，仅对已选中的自定义本地渠道返回 `false`，沿用本地会话处理生成和取消。
+- 保留本地后端配置的原生 `channel`，供 Aicy 的 `AgentChannel` 校验及上下文组装使用。会话配置在 13.2.0 中是 `session.G`，在 13.2.1 中是 `session.H`。metadata 的 `aicy_bridge_mode` 标记随会话保存，供模型路由与历史过滤使用。
 - 旧版本留下的带标记会话若保存了 `aicy_openai_bridge` 渠道，会在恢复时根据会话类型使用 `phone_chat` 或 `floating`。修正发生在传给恢复流程的副本中。
 - 路由由会话配置决定，不读取全局当前菜单值。切换模式不会把已创建的原生会话客户端改到另一服务商。
 - 本地会话的列表和详情按持久化标记区分默认与自定义模式，沿用 Aicy 原有的可读性检查和分页行为。其他服务商继续使用各自的历史。
@@ -35,10 +36,10 @@ API102 模型路径采用异常透传，让原生错误处理看到适配错误�
 
 ## 安装身份与配置迁移
 
-当前 Release 的安装包采用原包名 `io.github.aicybridge`。**签名已变更，无法覆盖更新。** 首次发布的 v0.5.0 预览包采用独立包名 `io.github.mqmqgo.aicybridge.preview`。
+当前 Release 的安装包采用原包名 `io.github.aicybridge`，沿用 v0.5.3 的签名。**与 v0.4.x 相比，签名已变更，无法覆盖更新。** 首次发布的 v0.5.0 预览包采用独立包名 `io.github.mqmqgo.aicybridge.preview`。
 
 首次加载时，只有预览配置从未保存过，才尝试导入旧发布模块的已启用渠道。来源仅允许 `io.github.aicybridge` 或 `io.github.mqmqgo.aicybridge`，并校验当前单一签名 SHA-256 为 `85e5d46dea60f76910f4b62c94333355f4aaccf84904d7659bf67a62284dc7cf`。配置经已获准读取旧 Provider 的 Aicy UID 转交；新 Provider 再次验证调用方及来源证书，并用新 UID 的 Keystore 加密。禁用、不可读或已有新记录均不会被自动覆盖；旧日志不迁移。
 
 ## 设备复测要点
 
-本地检查不能确认手机上的完整行为。需在 Aicy 13.2.0 / API102 上确认：新增条目与原条目共存、默认及已登录第三方仍走原接口、自定义模式可完成流式对话与工具确认、切回原模式后请求目的地正确、进程重启后的模式/会话恢复，以及关闭配置不会发送到官方模型。日志成功表示收到 HTTP 成功响应头，不代表任务完成。
+Flyme / API102 设备复测包含模式选择、流式对话、工具确认、模式切换、会话恢复及关闭配置后的行为。日志中的 HTTP 2xx 表示已收到成功响应头。

@@ -36,12 +36,12 @@ final class NativeModeHooks {
     private Object backend;
     private volatile boolean active;
 
-    static void install(BridgeModule module, Context context, ClassLoader loader) throws Throwable {
-        new NativeModeHooks(module, context, loader).install();
+    static void install(BridgeModule module, Context context, ClassLoader loader, AicyRelease release) throws Throwable {
+        new NativeModeHooks(module, context, loader, release).install();
     }
 
-    private NativeModeHooks(BridgeModule module, Context context, ClassLoader loader) throws Throwable {
-        this.module = module; this.context = context; api = new NativeModeApi(loader);
+    private NativeModeHooks(BridgeModule module, Context context, ClassLoader loader, AicyRelease release) throws Throwable {
+        this.module = module; this.context = context; api = new NativeModeApi(loader, release);
         Bundle settings = BridgeModule.readConfig(context);
         OpenAiClient.Config config = null;
         if (settings.getBoolean("enabled", false)) try {
@@ -67,16 +67,18 @@ final class NativeModeHooks {
     }
 
     private void install() throws Throwable {
-        Constructor<?> registry = NativeAgentRouting.onlyConstructor(api.type("com.flyme.agentos.app.common.workmode.S"), 6);
-        Constructor<?> center = NativeAgentRouting.onlyConstructor(api.type("com.flyme.agentos.app.phone.workmode.h"), 5);
+        Constructor<?> registry = NativeAgentRouting.onlyConstructor(api.type(api.release.modeRegistry), 6);
+        Class<?> centerType = api.type("com.flyme.agentos.app.phone.workmode.h");
+        Constructor<?> center = NativeAgentRouting.onlyConstructor(centerType, 5);
         Class<?> localBackend = api.type("com.flyme.agentos.backend.L0");
         Constructor<?> local = NativeAgentRouting.onlyConstructor(localBackend, 13);
         Method select = api.type("com.flyme.agentos.app.phone.workmode.viewmodel.a")
                 .getDeclaredMethod("j", String.class, String.class, api.type("kotlin.coroutines.jvm.internal.ContinuationImpl"));
         Method restoreAuthorization = api.type("com.flyme.agentos.app.phone.workmode.di.WorkModeModuleKt$workModeModule$1$4$1")
                 .getDeclaredMethod("invoke", Object.class, Object.class);
-        routing.install();
         installSessionRecords(localBackend);
+        if (!api.release.channelHasStopFlag) installStopPolicy(centerType);
+        routing.install();
 
         module.hook(restoreAuthorization).setExceptionMode(ExceptionMode.PASSTHROUGH)
                 .setId("aicybridge.mode.local.authorization").intercept(chain -> {
@@ -160,12 +162,26 @@ final class NativeModeHooks {
         active = true;
     }
 
+    private void installStopPolicy(Class<?> center) throws ReflectiveOperationException {
+        // In 13.2.1 WorkModeChannel lost its flag and the center always returns true.
+        // The local backend still sends without an onTurnAccepted callback.
+        Method supportsStopAfterSend = center.getDeclaredMethod("y");
+        Method selectedProvider = center.getDeclaredMethod("l");
+        if (supportsStopAfterSend.getReturnType() != boolean.class || selectedProvider.getReturnType() != String.class) {
+            throw new NoSuchMethodException("Unexpected work mode stop policy");
+        }
+        module.hook(supportsStopAfterSend).setId("aicybridge.mode.local.stop").intercept(chain -> {
+            if (active && NativeModeApi.PROVIDER.equals(selectedProvider.invoke(chain.getThisObject()))) return false;
+            return chain.proceed();
+        });
+    }
+
     private void installSessionRecords(Class<?> localBackend) throws ReflectiveOperationException {
         Class<?> storedSession = api.type("com.flyme.agentos.session.persistence.Q");
         Class<?> continuation = api.type("kotlin.coroutines.jvm.internal.ContinuationImpl");
-        Method list = localBackend.getDeclaredMethod("L", api.type("com.flyme.agentos.session.L"), continuation);
-        Method load = localBackend.getDeclaredMethod("T", api.type("com.flyme.agentos.backend.L"), continuation);
-        Method readable = localBackend.getDeclaredMethod("I", storedSession);
+        Method list = localBackend.getDeclaredMethod(api.release.listHistory, api.type(api.release.historyQuery), continuation);
+        Method load = localBackend.getDeclaredMethod(api.release.loadRecord, api.type("com.flyme.agentos.backend.L"), continuation);
+        Method readable = localBackend.getDeclaredMethod(api.release.recordIsReadable, storedSession);
         Method restore = api.type("com.flyme.agentos.session.v").getDeclaredMethod("A", storedSession, continuation);
         for (Method method : new Method[]{list, load}) {
             module.hook(method).setExceptionMode(ExceptionMode.PASSTHROUGH)
@@ -220,19 +236,22 @@ final class NativeModeHooks {
             });
             return suspended;
         });
-        return api.make("com.flyme.agentos.app.common.workmode.Q", account, null, null, connect);
+        return api.make(api.release.providerBinding, account, null, null, connect);
     }
 
     private Object partner() throws Throwable {
         Object account = api.make("com.flyme.agentos.backend.t", NativeModeApi.PROVIDER, "device");
         Object auth = ready ? api.make("com.flyme.agentos.backend.p", account, Collections.emptySet())
-                : api.type("com.flyme.agentos.backend.q").getField("a").get(null);
+                : api.type("com.flyme.agentos.backend.r").getField("a").get(null);
         Object status = api.readOnly(api.state(auth));
         Object signOut = api.bridge.callback(1, (p, m, args) -> api.unit);
         // LocalConversationBackend.send never calls onTurnAccepted. Enabling supportsStopAfterSend
         // makes Aicy require the missing turn callback as soon as send returns.
-        Object channel = api.make("com.flyme.agentos.app.phone.workmode.i", NativeModeApi.CHANNEL, "OpenAI 兼容", false);
-        Object policy = api.make("com.flyme.agentos.app.common.workmode.U", true, true);
+        String channelType = "com.flyme.agentos.app.phone.workmode.i";
+        Object channel = api.release.channelHasStopFlag
+                ? api.make(channelType, NativeModeApi.CHANNEL, "OpenAI 兼容", false)
+                : api.make(channelType, NativeModeApi.CHANNEL, "OpenAI 兼容");
+        Object policy = api.make(api.release.managementPolicy, true, true);
         return api.make("com.flyme.agentos.app.phone.workmode.di.f", NativeModeApi.PROVIDER, NativeModeApi.NAME,
                 status, Collections.singletonList(channel), signOut, api.state(false), false, policy, null);
     }
@@ -263,7 +282,7 @@ final class NativeModeHooks {
     private Object session(Object original) throws Throwable {
         Object[] args = SessionRouteArguments.custom(original);
         api.type("com.flyme.agentos.app.common.profile.a").getDeclaredMethod("a", String.class).invoke(null, args[2]);
-        return api.make("com.flyme.agentos.session.G", args);
+        return api.make(api.release.sessionConfig, args);
     }
 
     private void diagnostic(Throwable error) {
