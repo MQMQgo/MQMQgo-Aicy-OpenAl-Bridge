@@ -177,5 +177,14 @@
       "version": "13.2.1 / 13002001",
       "signature_sha256": "94153299d67ab1b37a39ed5fe17e893df87084fb129077be51863bcbd9132336"
     }
-  ]
+  ],
+  "github_release": {
+    "url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/tag/v0.5.4",
+    "apk_asset_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/releases/download/v0.5.4/aicy-openai-bridge-v0.5.4-api102.apk",
+    "publisher_run_url": "https://github.com/MQMQgo/MQMQgo-Aicy-OpenAl-Bridge/actions/runs/48696847395",
+    "asset_state": "uploaded",
+    "asset_bytes": 7521840,
+    "asset_sha256": "57c143353f690f8587560b0ca9a953aea437b14dd56b67086bcff0dee1ef0d6b",
+    "download_verified": true
+  }
 }
