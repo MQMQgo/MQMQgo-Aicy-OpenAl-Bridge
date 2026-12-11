@@ -13,3 +13,4 @@ a273c87eabfb5c54302397f9f957fd2d5c706223bd65fa671314804f546955a3  aicy-openai-br
 1aa34d086aa2cf8a26f506b10c7ed1197cf6cb2afe084945d74f68b2a5b273e9  aicy-openai-bridge-v0.5.1-api102.apk
 ba18ad3bc482784ca58236149639f81a6343668118ac5d16228dc50ecce2c771  aicy-openai-bridge-v0.5.2-api102.apk
 4564eddbd5ccc68b51b659b3cd5ae67ae02310994a6bed0e51d1d78235ca27eb  aicy-openai-bridge-v0.5.3-api102.apk
+57c143353f690f8587560b0ca9a953aea437b14dd56b67086bcff0dee1ef0d6b  aicy-openai-bridge-v0.5.4-api102.apk
